@@ -483,6 +483,11 @@ a.btn,a.btn:hover{text-decoration:none}
 .rs-link{overflow-wrap:anywhere}
 .inbox-h{font-size:14px;margin:18px 0 6px}
 .inbox-pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;margin:0;max-height:360px;overflow:auto}
+.rs-row{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.rs-tbl .np{font-size:12px}
+.rs-tbl td:first-child{min-width:170px}
+.rs-tbl td:nth-child(n+2):nth-child(-n+4){min-width:104px}
+.toolbar [hidden]{display:none}
 body.inbox-on main,body.inbox-on .tabs,body.inbox-on .menu-wrap,body.inbox-on .app-footer{display:none}
 
 /* ================= Toasts ================= */
@@ -641,6 +646,10 @@ body.inbox-on main,body.inbox-on .tabs,body.inbox-on .menu-wrap,body.inbox-on .a
         <input id="rsSearch" class="input" type="search" placeholder="Search results…" aria-label="Search results" autocomplete="off"></div>
       <select id="rsView" class="input" aria-label="Show"></select>
       <select id="rsSource" class="input" aria-label="Filter by source"></select>
+      <select id="rsDate" class="input" aria-label="Filter by added date" title="Date the job was added to Jobtrack"></select>
+      <input id="rsFrom" class="input" type="date" aria-label="Added date from" title="Added from" hidden>
+      <input id="rsTo" class="input" type="date" aria-label="Added date to" title="Added to" hidden>
+      <div class="seg" role="group" aria-label="Job Research view"><button type="button" data-action="rs-view" data-view="list" title="List View">List</button><button type="button" data-action="rs-view" data-view="table" title="Table View">Table</button></div>
     </div>
     <div id="rsBody"></div>
   </section>
@@ -1359,7 +1368,7 @@ const ICON = (() => {
 /* =========================================================
    4. STATE / STORAGE
    ========================================================= */
-function defaultSettings(){ return { theme:'system', trackerView:'kanban', notesView:'cards', customCategories:[] }; }
+function defaultSettings(){ return { theme:'system', trackerView:'kanban', notesView:'cards', researchView:'list', customCategories:[] }; }
 function emptyState(){
   return { version:SCHEMA_VERSION, jobs:[], notes:[], leads:[], research:defaultResearch(), activity:[], settings:defaultSettings(), meta:{ createdAt:nowISO(), savedAt:null } };
 }
@@ -1557,6 +1566,7 @@ function validateData(raw){
     theme: ['system','light','dark'].includes(s.theme) ? s.theme : ds.theme,
     trackerView: ['kanban','table'].includes(s.trackerView) ? s.trackerView : ds.trackerView,
     notesView: ['cards','table'].includes(s.notesView) ? s.notesView : ds.notesView,
+    researchView: ['list','table'].includes(s.researchView) ? s.researchView : ds.researchView,
     customCategories: Array.isArray(s.customCategories) ? s.customCategories.map(nStr).map(x=>x.trim()).filter(Boolean) : []
   };
   const meta = { createdAt: nTs(data.meta && data.meta.createdAt, nowISO()), savedAt: nTs(data.meta && data.meta.savedAt, null) };
@@ -2763,7 +2773,22 @@ function jobDetailsHTML(job){
 /* =========================================================
    11b. JOB RESEARCH — tab, search criteria, Apply flow
    ========================================================= */
-const RS = { q:'', view:'new', source:'', limit:60 };
+const RS = { q:'', view:'new', source:'', date:'', from:'', to:'', limit:60 };
+const RS_DATES = [['','All time'],['today','Today'],['yesterday','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['custom','Custom range…']];
+const RS_VIEWS = { new:'New', applied:'Applied', dismissed:'Dismissed', expired:'Expired' };
+/** The day a post was added to Jobtrack (not the day it was posted). */
+const leadAdded = l => D.toISO(new Date(l.createdAt));
+/** The chosen Added Date range as [from, to]; '' means open. The last 7 days include today. */
+function addedRange(){
+  const t = D.today(), k = RS.date;
+  if (k==='today') return [t, t];
+  if (k==='yesterday'){ const y = D.addDays(t,-1); return [y, y]; }
+  if (k==='7' || k==='30') return [D.addDays(t, 1-Number(k)), t];
+  if (k==='custom') return RS.from && RS.to && RS.from>RS.to ? [RS.to, RS.from] : [RS.from, RS.to];
+  return ['', ''];
+}
+/** One order for both views: last added first; posts added together go by posted date. */
+const newestFirst = (a,b) => b.createdAt.localeCompare(a.createdAt) || (b.postedDate||'').localeCompare(a.postedDate||'') || byId(a,b);
 const RS_NP = '<span class="np">Not provided</span>';
 const leadSalary = l => l.salaryText || salaryText(l, true);
 /** Where a post belongs. idx comes from trackerIndex(). */
@@ -2776,31 +2801,42 @@ function leadCard(l, idx){
   return `<article class="card note-card" data-action="rs-open" data-id="${id}" tabindex="0">
     <div class="nc-head"><div style="min-width:0"><div class="nc-company">${esc(l.title || 'Untitled post')}</div><div class="nc-title">${l.company ? esc(l.company) : RS_NP}</div></div>${l.group ? `<span class="rs-group">${esc(l.group)}</span>` : ''}</div>
     <dl class="rs-kv">${leadRow('Location',l.location)}${leadRow('Salary',leadSalary(l))}${leadRow('Experience',l.experience.length>90 ? l.experience.slice(0,88)+'…' : l.experience)}${leadRow('Deadline',l.deadline && D.fmt(l.deadline))}</dl>
-    <div class="rs-src">${esc(l.source)} · found ${D.fmt(leadFound(l))}${l.similarTo && findLead(l.similarTo) ? ' · possible duplicate' : ''}</div>
+    <div class="rs-src">${esc(l.source)} · added ${D.fmt(leadAdded(l))}${l.similarTo && findLead(l.similarTo) ? ' · possible duplicate' : ''}</div>
     <div class="rs-actions" data-action="noop">${v==='applied' ? `${badge(job.status)}${D.valid(job.applicationDate) ? `<span class="rs-src">applied ${D.fmt(job.applicationDate)}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>`
       : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>`
       : applyLink(l,'btn-sm')+addButton(l,'btn-sm')+`<span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div>
   </article>`;
 }
+function leadTable(list, idx){
+  const cell = v => v ? esc(v) : RS_NP, day = v => `<td class="num">${v ? D.fmt(v) : RS_NP}</td>`;
+  return `<div class="table-wrap"><table class="tbl rs-tbl"><thead><tr><th>Job Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Job Source</th><th>Posted Date</th><th aria-sort="descending">Added Date<span class="arrow">▼</span></th><th>Application<br>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(l => {
+    const job = trackedJob(l, idx), id = esc(l.id), v = leadView(l, idx);
+    return `<tr data-action="rs-open" data-id="${id}"><td><div class="t-company">${esc(l.title || 'Untitled post')}</div>${l.group ? `<div class="t-sub">${esc(l.group)}</div>` : ''}</td><td>${cell(l.company)}</td><td>${cell(l.location)}</td><td>${cell(leadSalary(l))}</td><td>${esc(l.source)}</td>${day(l.postedDate)}${day(leadAdded(l))}${day(l.deadline)}<td>${job ? badge(job.status) : `<span class="rs-group">${RS_VIEWS[v]}</span>`}</td>
+      <td data-action="noop"><div class="rs-row">${job ? `<button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>` : applyLink(l,'btn-sm')+addButton(l,'btn-sm')+`<button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div></td></tr>`;
+  }).join('')}</tbody></table></div>`;
+}
 function researchCount(){ const idx = trackerIndex(); return S().leads.filter(l => leadView(l, idx)==='new').length; }
 function renderResearch(){
-  const idx = trackerIndex(), all = S().leads.map(l => ({ l, v:leadView(l, idx) })), n = { new:0, applied:0, dismissed:0, expired:0 }; all.forEach(x => n[x.v]++);
-  const r = S().research, feed = lastFeedRun(), last = Math.max(r.lastRun ? Date.parse(r.lastRun.at) : 0, feed ? feed.at : 0), has = r.profile.types.length>0;
-  $('#rsStatus').textContent = (last ? `Last research ${D.fmt(D.toISO(new Date(last)))} ${new Date(last).toTimeString().slice(0,5)}` : 'No research yet')+` · ${n.new} new`;
-  if (!n[RS.view] && RS.view==='expired') RS.view = 'new';
-  $('#rsView').innerHTML = [['new','New'],['applied','Applied'],['dismissed','Dismissed']].concat(n.expired ? [['expired','Expired']] : []).map(([k,t]) => `<option value="${k}">${t} (${n[k]})</option>`).join(''); $('#rsView').value = RS.view;
+  const idx = trackerIndex(), all = S().leads.map(l => ({ l, v:leadView(l, idx) })), total = { new:0, applied:0, dismissed:0, expired:0 }; all.forEach(x => total[x.v]++);
+  const r = S().research, feed = lastFeedRun(), last = Math.max(r.lastRun ? Date.parse(r.lastRun.at) : 0, feed ? feed.at : 0), has = r.profile.types.length>0, table = S().settings.researchView==='table';
+  $('#rsStatus').textContent = (last ? `Last research ${D.fmt(D.toISO(new Date(last)))} ${new Date(last).toTimeString().slice(0,5)}` : 'No research yet')+` · ${total.new} new`;
+  $$('[data-action="rs-view"]').forEach(b => { const on = b.dataset.view===(table ? 'table' : 'list'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  if (!total.expired && RS.view==='expired') RS.view = 'new';
   const sources = LEAD_SOURCES.filter(s => S().leads.some(l => l.source===s)); if (!sources.includes(RS.source)) RS.source = '';
   $('#rsSource').innerHTML = '<option value="">All sources</option>'+optionsHTML(sources, RS.source); $('#rsSource').value = RS.source;
-  const q = plain(RS.q).trim(), list = all.filter(x => x.v===RS.view && (!RS.source || x.l.source===RS.source) && (!q || plain([x.l.title,x.l.company,x.l.location,x.l.group].join(' ')).includes(q))).map(x => x.l)
-    .sort((a,b) => leadFound(b).localeCompare(leadFound(a)) || (b.postedDate||'').localeCompare(a.postedDate||'') || byId(a,b));
-  const empty = q || RS.source ? ['No matching posts','Try another search or source.'] : RS.view==='applied' ? ['No applications yet','Press Add to Job Tracker on a post.'] : RS.view==='dismissed' ? ['Nothing dismissed',''] : has ? ['No new posts','New posts appear here after the next research.'] : ['Set your search criteria','Claude and the company site check use them to find jobs for you.'];
-  $('#rsBody').innerHTML = list.length ? `<div class="notes-grid">${list.slice(0,RS.limit).map(l => leadCard(l, idx)).join('')}</div>${list.length>RS.limit ? '<div style="text-align:center;margin-top:16px"><button type="button" class="btn" data-action="rs-more">Show more</button></div>' : ''}`
-    : `<div class="card empty"><div class="e-title">${empty[0]}</div>${empty[1] ? `<p>${empty[1]}</p>` : ''}${!has && RS.view==='new' && !q ? '<button type="button" class="btn btn-primary" data-action="rs-criteria">Search criteria</button>' : ''}</div>`;
+  $('#rsDate').innerHTML = RS_DATES.map(([k,t]) => `<option value="${k}">${k ? 'Added: '+t : 'Added: All time'}</option>`).join(''); $('#rsDate').value = RS.date;
+  ['From','To'].forEach(k => { const el = $('#rs'+k), v = RS[k.toLowerCase()]; el.hidden = RS.date!=='custom'; if (el!==document.activeElement && el.value!==v) el.value = v; });
+  const q = plain(RS.q).trim(), [from, to] = addedRange(), hit = all.filter(({ l }) => (!RS.source || l.source===RS.source) && (!from || leadAdded(l)>=from) && (!to || leadAdded(l)<=to) && (!q || plain([l.title,l.company,l.location,l.group].join(' ')).includes(q)));
+  $('#rsView').innerHTML = Object.keys(RS_VIEWS).filter(k => k!=='expired' || total.expired).map(k => `<option value="${k}">${RS_VIEWS[k]} (${hit.filter(x => x.v===k).length})</option>`).join(''); $('#rsView').value = RS.view;
+  const list = hit.filter(x => x.v===RS.view).map(x => x.l).sort(newestFirst), show = list.slice(0, RS.limit), filtered = !!(q || RS.source || from || to);
+  const empty = filtered ? ['No matching posts','Try another search, source or date.'] : RS.view==='applied' ? ['No applications yet','Press Add to Job Tracker on a post.'] : RS.view==='dismissed' ? ['Nothing dismissed',''] : has ? ['No new posts','New posts appear here after the next research.'] : ['Set your search criteria','Claude and the company site check use them to find jobs for you.'];
+  $('#rsBody').innerHTML = list.length ? (table ? leadTable(show, idx) : `<div class="notes-grid">${show.map(l => leadCard(l, idx)).join('')}</div>`)+(list.length>RS.limit ? '<div style="text-align:center;margin-top:16px"><button type="button" class="btn" data-action="rs-more">Show more</button></div>' : '')
+    : `<div class="card empty"><div class="e-title">${empty[0]}</div>${empty[1] ? `<p>${empty[1]}</p>` : ''}${filtered ? '<button type="button" class="btn" data-action="rs-clear">Clear filters</button>' : !has && RS.view==='new' ? '<button type="button" class="btn btn-primary" data-action="rs-criteria">Search criteria</button>' : ''}</div>`;
 }
 function openLead(id){
   const l = findLead(id); if (!l) return;
   const job = trackedJob(l), d = v => v ? D.fmt(v) : '', near = l.similarTo && findLead(l.similarTo), link = u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length>90 ? u.slice(0,88)+'…' : u)}</a>`;
-  Modal.open({ title:esc(l.title || 'Untitled post'), size:'lg', body:`<dl class="kv" style="margin-top:0">${leadRow('Company',l.company)}${leadRow('Location',l.location)}${leadRow('Salary range',leadSalary(l))}${leadRow('Experience',l.experience)}${leadRow('Posted date',d(l.postedDate))}${leadRow('Deadline',d(l.deadline))}${leadRow('Source',l.source)}${leadRow('Research date',d(leadFound(l)))}<dt>Application link</dt><dd class="rs-link">${l.url ? link(l.url) : RS_NP}</dd>${l.altLinks.length ? `<dt>Also posted at</dt><dd class="rs-link">${l.altLinks.map(a => esc(a.source)+': '+link(a.url)).join('<br>')}</dd>` : ''}${l.reason ? leadRow('Why it was picked',l.reason) : ''}${near ? leadRow('Possible duplicate',near.title+' · '+(near.company||'')) : ''}</dl>
+  Modal.open({ title:esc(l.title || 'Untitled post'), size:'lg', body:`<dl class="kv" style="margin-top:0">${leadRow('Company',l.company)}${leadRow('Location',l.location)}${leadRow('Salary range',leadSalary(l))}${leadRow('Experience',l.experience)}${leadRow('Posted date',d(l.postedDate))}${leadRow('Deadline',d(l.deadline))}${leadRow('Source',l.source)}${leadRow('Research date',d(leadFound(l)))}${leadRow('Added date',d(leadAdded(l)))}<dt>Application link</dt><dd class="rs-link">${l.url ? link(l.url) : RS_NP}</dd>${l.altLinks.length ? `<dt>Also posted at</dt><dd class="rs-link">${l.altLinks.map(a => esc(a.source)+': '+link(a.url)).join('<br>')}</dd>` : ''}${l.reason ? leadRow('Why it was picked',l.reason) : ''}${near ? leadRow('Possible duplicate',near.title+' · '+(near.company||'')) : ''}</dl>
     <h3 style="margin:18px 0 6px">Job description</h3><div class="rs-text">${l.description ? esc(l.description) : RS_NP}</div><h3 style="margin:18px 0 6px">Job requirements</h3><div class="rs-text">${l.requirements ? esc(l.requirements) : RS_NP}</div>`,
     footer:`${job || l.dismissed ? '' : `<button type="button" class="btn btn-ghost" data-action="rs-dismiss" data-id="${esc(l.id)}">Dismiss</button><span style="flex:1"></span>`}<button type="button" class="btn" data-action="modal-close">Close</button>${job ? `<button type="button" class="btn btn-primary" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : applyLink(l,'')+addButton(l,'')}` });
 }
@@ -2890,7 +2926,7 @@ function applyInbox(text){
   const jobs = Array.isArray(data) ? data : data && data.jobs;
   if (!Array.isArray(jobs)) return { fatal:'Expected an object with a "jobs" list.' };
   if (jobs.length>INBOX_MAX) return { fatal:`At most ${INBOX_MAX} jobs per submission. This one has ${jobs.length}. Nothing was added.` };
-  const prof = S().research.profile, idx = trackerIndex(), rep = { added:[], known:[], rejected:[], touched:[] };
+  const prof = S().research.profile, idx = trackerIndex(), rep = { added:[], known:[], rejected:[], touched:[] }, now = nowISO();
   if (slimLeads()) Store.save();
   jobs.forEach((x,i) => {
     const r = inboxLead(x, prof), name = `${i+1}. ${inboxText(x && x.title,80) || 'Job'}`;
@@ -2900,7 +2936,7 @@ function applyInbox(text){
     const dup = findDuplicateLead(l);
     if (dup && dup.exact){ const had = mergeLead(dup.lead, l); if (had) rep.touched.push('lead_'+dup.lead.id); rep.known.push(`${name}: already in Job Research${had ? ', missing details filled in' : ''}`); return; }
     if (dup) l.similarTo = dup.lead.id;
-    S().leads.push(l); rep.added.push(name+(dup ? ' (possible duplicate, kept)' : '')); rep.touched.push('lead_'+l.id);
+    l.createdAt = l.updatedAt = now; S().leads.push(l); rep.added.push(name+(dup ? ' (possible duplicate, kept)' : '')); rep.touched.push('lead_'+l.id);
   });
   S().leads.sort(byId);
   S().research.lastRun = normalizeRun({ at:nowISO(), runId:data.runId, added:rep.added.length, known:rep.known.length, rejected:rep.rejected.length });
@@ -3049,7 +3085,7 @@ async function runFeeds(){
       const dup = findDuplicateLead(l);
       if (dup && dup.exact){ if (isFeedLead(dup.lead)) skips.add(l.id); else if (mergeLead(dup.lead, l)) changed = true; else skips.add(l.id); return; }
       if (dup) l.similarTo = dup.lead.id;
-      S().leads.push(l); added++; changed = true;
+      l.createdAt = l.updatedAt = now; S().leads.push(l); added++; changed = true;
     });
     feeds.forEach((f,i) => {
       if (lists[i].error || !lists[i].length) return;      // an empty feed may be a fault, so it closes nothing
@@ -3320,6 +3356,7 @@ async function resetSampleFlow(){
   Store.state.settings.theme = settings.theme;
   Store.state.settings.trackerView = settings.trackerView;
   Store.state.settings.notesView = settings.notesView;
+  Store.state.settings.researchView = settings.researchView;
   resetFilters(); resetNoteFilters(); App.heatDay = null;
   if (Modal.isOpen()) await Modal.close(true);
   commit('Sample data loaded.');
@@ -3330,7 +3367,7 @@ async function clearAllFlow(){
   if (!ok) return;
   const s = st.settings;
   Store.state = emptyState();
-  Object.assign(Store.state.settings, { theme:s.theme, trackerView:s.trackerView, notesView:s.notesView });
+  Object.assign(Store.state.settings, { theme:s.theme, trackerView:s.trackerView, notesView:s.notesView, researchView:s.researchView });
   resetFilters(); resetNoteFilters(); App.heatDay = null;
   commit('All data cleared. You are starting with an empty workspace.');
 }
@@ -3584,6 +3621,8 @@ const Actions = {
   'rs-add': el => { addToTracker(el.dataset.id); },
   'rs-dismiss': async el => { const id = el.dataset.id; await Modal.close(true); patchLead(id, { dismissed:true }, 'Dismissed.', { dismissed:false }); },
   'rs-restore': el => patchLead(el.dataset.id, { dismissed:false }, 'Restored.'),
+  'rs-view': el => { S().settings.researchView = el.dataset.view; Store.save(); renderResearch(); },
+  'rs-clear': () => { Object.assign(RS, { q:'', source:'', date:'', from:'', to:'', limit:60 }); $('#rsSearch').value = ''; renderResearch(); },
   'rs-more': () => { RS.limit += 60; renderResearch(); },
   'rs-criteria': () => openCriteria(),
   'rs-type-add': () => { const b = $('.rs-types'); b.insertAdjacentHTML('beforeend', typeRow({ name:'', keywords:'' })); $('input', b.lastElementChild).focus(); },
@@ -3673,6 +3712,8 @@ function bindEvents(){
   $('#rsSearch').addEventListener('input', e => { RS.q = e.target.value; RS.limit = 60; renderResearch(); });
   $('#rsView').addEventListener('change', e => { RS.view = e.target.value; RS.limit = 60; renderResearch(); });
   $('#rsSource').addEventListener('change', e => { RS.source = e.target.value; RS.limit = 60; renderResearch(); });
+  $('#rsDate').addEventListener('change', e => { RS.date = e.target.value; RS.limit = 60; renderResearch(); });
+  ['From','To'].forEach(k => $('#rs'+k).addEventListener('change', e => { RS[k.toLowerCase()] = D.valid(e.target.value) ? e.target.value : ''; RS.limit = 60; renderResearch(); }));
   $('#noteSearch').addEventListener('input', e => { App.nf.q = e.target.value; renderNotes(); });
   $('#noteCompany').addEventListener('change', e => { App.nf.company = e.target.value; renderNotes(); });
   $('#noteRound').addEventListener('change', e => { App.nf.round = e.target.value; renderNotes(); });
@@ -3791,7 +3832,7 @@ function initCloudSync(){
       },
       render: () => { renderAll(); updateCvUI(); },
       isBusy: () => Modal.isOpen() || !$('#confirmRoot').hidden,
-      localOnly: ['settings.theme', 'settings.trackerView', 'settings.notesView', 'meta'],
+      localOnly: ['settings.theme', 'settings.trackerView', 'settings.notesView', 'settings.researchView', 'meta'],
       describe: s => `${plural((s.jobs||[]).length,'job')}, ${plural((s.notes||[]).length,'interview note')}`,
       split: splitState,
       join: joinState,
