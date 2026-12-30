@@ -1909,16 +1909,21 @@ const LEAD_LABELS = {
   company:'ten cong ty|cong ty tuyen dung|nha tuyen dung|company name|company|employer|cong ty',
   location:'dia diem lam viec|dia diem|noi lam viec|khu vuc|job location|work location|working location|location',
   salary:'muc luong|luong|thu nhap|salary range|salary|compensation',
-  experience:'so nam kinh nghiem|nam kinh nghiem|kinh nghiem lam viec|kinh nghiem|years of experience|year of experience|experience level|experience',
+  experience:'so nam kinh nghiem toi thieu|minimum years of experience|so nam kinh nghiem|nam kinh nghiem|kinh nghiem lam viec|kinh nghiem|years of experience|year of experience|experience level|experience',
   deadline:'han nop ho so|han chot nop ho so|han nop|han ung tuyen|han chot|ngay het han|het han nop|application deadline|deadline to apply|deadline|closing date|apply before|expires on|expiry date|expires|het han',
-  posted:'ngay dang tuyen|ngay dang|ngay cap nhat|cap nhat|date posted|posted date|posted on|posted'
+  posted:'ngay dang tuyen|ngay dang|ngay cap nhat|cap nhat|date posted|posted date|posted on|posted|dang'
 };
 const RX_DESC = /^(?:chi tiet |i+\.? ?|\d+[.)] ?)?(mo ta cong viec|mo ta|nhiem vu(?: chinh)?|trach nhiem(?: cong viec)?|job descriptions?|(?:key |main |job )?responsibilities|duties|what you(?:'|’)?(?:ll| will) (?:do|be doing)|about the (?:job|role|position)|the job|role overview)\s*[:：]?$/;
 const RX_REQ = /^(?:i+\.? ?|\d+[.)] ?)?(yeu cau(?: cong viec| ung vien| tuyen dung)?|(?:job |key |minimum )?requirements?|(?:minimum |preferred |basic )?qualifications?|your skills and experience|skills(?: and|,|&| &) .*experience|skills required|what (?:you(?:'|’)?ll need|we(?:'|’)?re looking for|you need|you bring)|who you are)\s*[:：]?$/;
-const RX_END = /^(?:i+\.? ?|\d+[.)] ?)?(quyen loi.*|phuc loi.*|che do.*|(?:perks|benefits)(?: .{0,25})?|why you(?:'|’)?ll love.*|what we offer|dia diem lam viec|cach thuc ung tuyen|thoi gian lam viec|thong tin (?:chung|khac|cong ty)|about (?:us|the company|our company)|how to apply|viec lam (?:lien quan|tuong tu)|similar jobs|job information)\s*[:：]?$/;
-const RX_NOISE = /^(share|save|saved|apply|apply now|easy apply|ung tuyen.*|nop ho so.*|luu(?: tin)?|chia se|follow|following|theo doi|logo.*|.* logo|show (?:more|all|less).*|xem them.*|skip to.*|home|trang chu|message|nhan tin|promoted.*|actively .*|full[- ]?time|part[- ]?time|toan thoi gian|hybrid|remote|on-?site|more options|options|new|hot|moi|https?:.*|\d+|[^a-z0-9]*)$/;
-const RX_COMPANY = /^(cong ty|ctcp|cty|tap doan|ngan hang|tong cong ty)\b|\b(tnhh|jsc|ltd|corp|corporation|group|company|inc|bank|llc|holdings|joint stock)\b/;
-const RX_CITY = /\b(ho chi minh|hcmc?|tphcm|sai ?gon|ha ?noi|da ?nang|binh duong|dong nai|hai phong|can tho|bac ninh|long an|hung yen|ba ria|vung tau|khanh hoa|nha trang|quang ninh|hai duong|hue|vietnam|viet nam|remote)\b/;
+const RX_END = /^(?:i+\.? ?|\d+[.)] ?)?((?:cac )?quyen loi.*|(?:cac )?phuc loi.*|che do.*|(?:perks|benefits)(?: .{0,25})?|why you(?:'|’)?ll love.*|what we offer|dia diem lam viec|cach thuc ung tuyen|thoi gian lam viec|thong tin (?:chung|khac|cong ty)|about (?:us|the company|our company)|how to apply|viec lam (?:lien quan|tuong tu)|similar jobs|job information)\s*[:：]?$/;
+const RX_BENEFIT = /^(?:cac )?(?:quyen loi|phuc loi|che do|perks|benefits|why you|what we offer)/;
+/** Page furniture that follows a post when the whole page was copied. */
+const RX_STOP = /^(thong tin (?:viec lam|khac|cong ty|chung)|dia diem lam viec|tu khoa|nhan dien mot so.*|viec lam (?:cung cong ty|tuong tu|lien quan|khac).*|bao cao tin.*|tong quan cong ty|gioi thieu cong ty|nguoi lien he|cach thuc ung tuyen|gui toi viec tuong tu|job information|(?:similar|related|more) jobs.*|about the company|report this job.*|people also viewed.*|set alert.*)\s*[:：]?$/;
+const RX_NEGO = /^(luong ?)?(thuong luong|thoa thuan|canh tranh|negotiable|competitive)$/;
+const RX_JUNK = /^(xem (?:them|day du|chi tiet).*|show (?:more|less).*|see (?:more|less).*|muc do phu hop va xep hang.*)$/;
+const RX_NOISE = /^(share|save|saved|apply|apply now|easy apply|ung tuyen.*|nop (?:ho so|don).*|luu(?: tin| viec lam| cong viec nay)?|urgent|gap|chia se|follow|following|theo doi|logo.*|.* logo|show (?:more|all|less).*|xem them.*|skip to.*|home|trang chu|tim viec lam|message|nhan tin|promoted.*|actively .*|full[- ]?time|part[- ]?time|toan thoi gian|hybrid|remote|on-?site|more options|options|new|hot|moi|https?:.*|\d+|[^a-z0-9]*)$/;
+const RX_COMPANY = /^(cong ty|ctcp|cty|tap doan|ngan hang|tong cong ty|lien hiep|hop tac xa|benh vien|truong dai hoc|vien nghien cuu)\b|\b(tnhh|jsc|ltd|corp|corporation|group|company|inc|bank|llc|holdings|joint stock)\b/;
+const RX_CITY = /\b(ho chi minh|hcmc?|tphcm|sai ?gon|ha ?noi|da ?nang|binh duong|dong nai|hai phong|can tho|bac ninh|long an|hung yen|ba ria|vung tau|khanh hoa|nha trang|quang ninh|hai duong|hue|an giang|bac giang|bac lieu|ben tre|binh dinh|binh phuoc|binh thuan|ca mau|dak lak|dong thap|gia lai|ha nam|ha tinh|hau giang|hoa binh|kien giang|kon tum|lam dong|lang son|lao cai|nam dinh|nghe an|ninh binh|ninh thuan|phu tho|phu yen|quang binh|quang nam|quang ngai|quang tri|soc trang|son la|tay ninh|thai binh|thai nguyen|thanh hoa|tien giang|tra vinh|vinh long|vinh phuc|yen bai|vietnam|viet nam|remote)\b/;
 /** Reads a pasted job post. Returns values plus how each was found: label | guess | calculated. */
 function readLeadText(text, url){
   const lines = String(text||'').normalize('NFC').split(/\r?\n/).map(x => x.replace(/[\u00a0\u200b\t]+/g,' ').trim()).filter(Boolean);
@@ -1932,24 +1937,40 @@ function readLeadText(text, url){
   // "Label: value", "Label value" or a label with its value on the next line
   const raw = {};
   Object.keys(LEAD_LABELS).forEach(k => {
-    const re = new RegExp('^[^a-z0-9]*('+LEAD_LABELS[k]+')(?![a-z0-9])\\s*([:：\\-–]?)\\s*');
-    const ok = { salary: x => /\d|thoa thuan|thuong luong|negotiable|competitive|canh tranh|love it/.test(plain(x)), experience: x => readYears(x)!=null, deadline: x => !!readDate(x), posted: x => !!readDate(x) }[k];
+    const re = new RegExp('^[^a-z0-9]*('+LEAD_LABELS[k]+')(?![a-z])\\s*([:：\\-–]?)\\s*');
+    const ok = { salary: x => /\d|thoa thuan|thuong luong|negotiable|competitive|canh tranh|love it/.test(plain(x)), experience: x => readYears(x)!=null || /^\d{1,2}$/.test(x), deadline: x => !!readDate(x), posted: x => !!readDate(x) }[k];
     for (let i=0; i<lines.length && raw[k]==null; i++){
       const m = re.exec(P[i]); if (!m) continue;
       const rest = lines[i].slice(m[0].length).trim();
       if (rest){ if (rest.length<=200 && (ok ? ok(rest) : !!m[2] && m[2]!=='-' && m[2]!=='–')) raw[k] = rest; }
+      else if (!ok && k!=='location' && !m[2] && !/^(ten cong ty|company name|vi tri tuyen dung|vi tri ung tuyen|chuc danh|job title)$/.test(m[1])) continue;   // a bare "Company" is usually a site menu
       else {
-        const next = lines.slice(i+1, i+3).find((x,n) => !RX_NOISE.test(P[i+1+n]));
+        const next = lines.slice(i+1, i+3).find((x,n) => !RX_NOISE.test(P[i+1+n]) || (k==='experience' && /^\d{1,2}$/.test(x)));
         if (next && next.length<=(ok ? 80 : 140) && (ok ? ok(next) : !RX_DESC.test(plain(next)) && !RX_REQ.test(plain(next)))) raw[k] = next;
       }
     }
   });
+  if (/^\d{1,2}$/.test(raw.experience||'')) raw.experience = 'Minimum '+raw.experience+(raw.experience==='1' ? ' year' : ' years');
+  // the job title is usually spelled out in the link, which finds it even when site menus were copied too
+  let at = -1;
+  if (v.url){
+    let slug = ''; try { slug = decodeURIComponent(new URL(v.url).pathname).split('/').filter(Boolean).filter(x => /[a-z]/i.test(x)).pop() || ''; } catch(e){}
+    slug = slug.replace(/\.html$/i,'').replace(/\.[0-9a-f]{6,}$/i,'').replace(/-jv$/,'').replace(/(-\d{6,})+$/,'');
+    let best = 0.6; if (words(slug).trim().includes(' ')) lines.forEach((x,i) => { if (x.length<=160){ const s = titleSimilarity(x, slug); if (s>best){ best = s; at = i; } } });
+  }
+  // otherwise look just above the pay line that sits under the title on job sites
+  if (at<0 && P.findIndex(p => RX_DESC.test(p))>14){
+    const pay = P.findIndex((p,i) => i<80 && p.length<=60 && (RX_NEGO.test(p) || readSalary(p).currency));
+    for (let i=pay-1; i>=0 && i>=pay-4; i--) if (!RX_NOISE.test(P[i]) && !RX_COMPANY.test(P[i])){ at = i; break; }
+  }
+  if (at>=0) set('title', lines[at], 'guess');
+  const start = Math.max(at, 0);
   set('title', raw.title, 'label'); set('company', raw.company, 'label'); set('location', raw.location, 'label'); set('experience', raw.experience, 'label');
   set('salaryText', raw.salary, 'label');
   if (raw.deadline){ const d = readDate(raw.deadline); set('deadline', d.date, d.approx ? 'calculated' : 'label'); }
   if (raw.posted){ const d = readDate(raw.posted); set('postedDate', d.date, d.approx ? 'calculated' : 'label'); v.postedApprox = d.approx; }
   // LinkedIn layout: company / title / "City · 2 weeks ago · 50 applicants"
-  const li = P.findIndex((p,i) => i<25 && /·/.test(p) && /(ago|applicant|people clicked|truoc|ung vien)/.test(p));
+  const li = P.findIndex((p,i) => i<80 && i>=start && /·/.test(p) && /(ago|applicant|people clicked|truoc|ung vien)/.test(p));
   if (li>0){
     const seg = lines[li].split('·').map(x => x.trim());
     if (RX_CITY.test(plain(seg[0])) || !/ago|truoc/.test(plain(seg[0]))) set('location', seg[0], 'guess');
@@ -1965,26 +1986,30 @@ function readLeadText(text, url){
     const t = m ? lines[i].slice(m.index+m[0].length).replace(/[#!*|]+.*$/,'').trim() : '';
     if (t.length>=4 && t.length<=100 && /[a-z]/.test(plain(t))) set('title', t, 'guess');
   }
-  const top = lines.slice(0,14);
-  if (v.title==null){ const i = top.findIndex((x,n) => !RX_NOISE.test(P[n]) && x.length>=3 && x.length<=140 && !RX_COMPANY.test(P[n]) && !RX_DESC.test(P[n]) && !RX_REQ.test(P[n])); if (i>=0) set('title', top[i], 'guess'); }
-  if (v.company==null){ const i = top.findIndex((x,n) => x!==v.title && x.length<=140 && RX_COMPANY.test(P[n]) && !RX_NOISE.test(P[n])); if (i>=0) set('company', top[i], 'guess'); }
-  if (v.company==null){ const i = P.findIndex((p,n) => lines[n]!==v.title && p.length<=100 && /^(cong ty|ctcp|tap doan|ngan hang|tong cong ty) \S/.test(p) && !/[.;:]$/.test(p)); if (i>=0) set('company', lines[i], 'guess'); }
-  if (v.location==null){ const i = top.findIndex((x,n) => x!==v.title && x!==v.company && x.length<=90 && RX_CITY.test(P[n])); if (i>=0) set('location', top[i], 'guess'); }
-  if (v.deadline==null){ const i = P.findIndex(p => p.length<=200 && /\b(before|by|until|deadline|truoc|den het|han)\b/.test(p) && readDate(p) && !readDate(p).approx); if (i>=0) set('deadline', readDate(P[i]).date, 'guess'); }
-  if (v.experience==null){ const i = P.findIndex(p => p.length<=160 && /kinh nghiem|experience/.test(p) && readYears(p)!=null); if (i>=0) set('experience', lines[i].replace(/^[^\p{L}\p{N}]+/u,''), 'guess'); }
-  if (v.salaryText==null){ const i = lines.findIndex((x,n) => n<40 && x.length<=80 && x!==v.title && readSalary(x).currency); if (i>=0) set('salaryText', lines[i], 'guess'); }
+  const top = lines.slice(start, start+14), TP = P.slice(start, start+14);
+  if (v.title==null){ const i = top.findIndex((x,n) => !RX_NOISE.test(TP[n]) && x.length>=3 && x.length<=140 && !RX_COMPANY.test(TP[n]) && !RX_DESC.test(TP[n]) && !RX_REQ.test(TP[n])); if (i>=0) set('title', top[i], 'guess'); }
+  // on job sites the company sits between the title and the pay line
+  if (v.company==null && at>=0 && lines[at+1] && lines[at+1].length<=140){ const isPay = p => p!=null && p.length<=60 && (RX_NEGO.test(p) || !!readSalary(p).currency); if (!isPay(P[at+1]) && !RX_NOISE.test(P[at+1]) && !readDate(P[at+1]) && (isPay(P[at+2]) || isPay(P[at+3]))) set('company', lines[at+1], 'guess'); }
+  if (v.company==null){ const i = top.findIndex((x,n) => x!==v.title && x.length<=140 && RX_COMPANY.test(TP[n]) && !RX_NOISE.test(TP[n])); if (i>=0) set('company', top[i], 'guess'); }
+  if (v.company==null){ const i = P.findIndex((p,n) => n>=start && lines[n]!==v.title && p.length<=100 && /^(cong ty|ctcp|tap doan|ngan hang|tong cong ty) \S/.test(p) && !/[.;:]$/.test(p)); if (i>=0) set('company', lines[i], 'guess'); }
+  if (v.location==null){ const i = top.findIndex((x,n) => x!==v.title && x!==v.company && x.length<=90 && RX_CITY.test(TP[n])); if (i>=0) set('location', top[i], 'guess'); }
+  if (v.deadline==null){ const i = P.findIndex((p,n) => n>=start && p.length<=200 && /\b(before|by|until|deadline|truoc|den het|han)\b/.test(p) && readDate(p) && !readDate(p).approx); if (i>=0) set('deadline', readDate(P[i]).date, 'guess'); }
+  if (v.experience==null){ const i = P.findIndex((p,n) => n>start && p.length<=160 && /kinh nghiem|experience/.test(p) && readYears(p)!=null); if (i>=0) set('experience', lines[i].replace(/^[^\p{L}\p{N}]+/u,''), 'guess'); }
+  if (v.salaryText==null){ const i = lines.findIndex((x,n) => n>=start && n<start+40 && x.length<=80 && x!==v.title && (readSalary(x).currency || RX_NEGO.test(P[n]))); if (i>=0) set('salaryText', lines[i], 'guess'); }
   if (v.salaryText){ const s = readSalary(v.salaryText); if (s.min!=null || s.max!=null) Object.assign(v, { salaryMin:s.min, salaryMax:s.max, currency:s.currency, salaryPeriod:s.period }); }
-  const mail = /[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[a-z]{2,}/i.exec(String(text||''));
-  if (mail) set('contactInfo', mail[0].replace(/[.]+$/,''), 'guess');
+  const mail = (String(text||'').match(/[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[a-z]{2,}/gi) || []).map(x => x.replace(/[.]+$/,'')).find(x => !/@(.*\.)?(careerviet\.vn|careerbuilder\.vn|vietnamworks\.com|navigosgroup\.com|topcv\.vn|indeed\.com|linkedin\.com)$/i.test(x));   // not the job site's own help desk
+  if (mail) set('contactInfo', mail, 'guess');
   // description and requirements
   const iD = P.findIndex(p => RX_DESC.test(p)), iR = P.findIndex(p => RX_REQ.test(p));
+  const clean = (a, b) => lines.slice(a, b).filter((x,i) => !RX_JUNK.test(P[a+i]));
+  const stopFrom = a => { const n = P.findIndex((p,i) => i>a && RX_STOP.test(p)); return n<0 ? lines.length : n; };
   if (iR>=0){
-    let e = lines.length; for (let i=iR+1; i<lines.length; i++) if (RX_END.test(P[i]) || RX_DESC.test(P[i])){ e = i; break; }
-    set('requirements', lines.slice(iR+1, e).join('\n').slice(0, LEAD_REQ_MAX), 'label');
-    const from = iD>=0 && iD<iR ? iD+1 : 0;
-    const body = lines.slice(from, iR).concat(iD>iR ? lines.slice(iD+1) : lines.slice(e));
+    let e = lines.length; for (let i=iR+1; i<lines.length; i++) if (RX_END.test(P[i]) || RX_STOP.test(P[i]) || RX_DESC.test(P[i])){ e = i; break; }
+    set('requirements', clean(iR+1, e).join('\n').slice(0, LEAD_REQ_MAX), 'label');
+    const from = iD>=0 && iD<iR ? iD+1 : start;
+    const body = clean(from, iR).concat(iD>iR ? clean(iD+1, stopFrom(iD)) : e<lines.length && RX_BENEFIT.test(P[e]) ? clean(e, stopFrom(e)) : []);
     set('description', body.join('\n').slice(0, JD_MAX), iD>=0 ? 'label' : 'guess');
-  } else if (lines.length>1) set('description', lines.slice(iD>=0 ? iD+1 : 0).join('\n').slice(0, JD_MAX), iD>=0 ? 'label' : 'guess');
+  } else if (lines.length>1) set('description', clean(iD>=0 ? iD+1 : start, iD>=0 ? stopFrom(iD) : lines.length).join('\n').slice(0, JD_MAX), iD>=0 ? 'label' : 'guess');
   return { v, how };
 }
 
@@ -2995,8 +3020,8 @@ function openLeadModal(id){
 function openPasteModal(){
   Modal.open({ title:'Add lead', size:'lg',
     body:`<form id="pasteForm" novalidate autocomplete="off"><div class="form-grid">
-      ${fld('pasteUrl','Link to the job post','<input class="input" id="f_pasteUrl" name="pasteUrl" type="text" inputmode="url" placeholder="https://…">',{full:1, hint:'Optional, but needed to find duplicates and reopen the post later.'})}
-      ${fld('pasteText','Job post text','<textarea class="input jd-text" id="f_pasteText" name="pasteText" autofocus placeholder="On the job page, select the post, copy it, and paste it here."></textarea>',{full:1, hint:'Works with LinkedIn, VietnamWorks, Indeed, TopCV, CareerViet and recruiter posts. You check every field before it is saved.'})}
+      ${fld('pasteUrl','Link to the job post','<input class="input" id="f_pasteUrl" name="pasteUrl" type="text" inputmode="url" placeholder="https://…">',{full:1, hint:'Recommended: it helps the app find the job title and duplicates, and lets you reopen the post.'})}
+      ${fld('pasteText','Job post text','<textarea class="input jd-text" id="f_pasteText" name="pasteText" autofocus placeholder="On the job page press Ctrl+A, then Ctrl+C, and paste here (Ctrl+V). On a phone, select the post text and copy it."></textarea>',{full:1, hint:'Works with LinkedIn, VietnamWorks, Indeed, TopCV, CareerViet and recruiter posts. You check every field before it is saved.'})}
     </div></form>`,
     footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="submit" form="pasteForm" class="btn btn-primary">Read details</button>`,
     onMount: m => $('#pasteForm', m).addEventListener('submit', e => {
