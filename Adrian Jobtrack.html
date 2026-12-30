@@ -462,6 +462,31 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
 .qitem .q-src button{font-size:11.5px}
 .pre{white-space:pre-wrap}
 
+/* ================= Job Research ================= */
+.np{color:var(--muted);font-style:italic}
+.rs-kv{display:grid;grid-template-columns:76px minmax(0,1fr);gap:4px 10px;margin:0;font-size:12.5px}
+.rs-kv dt{color:var(--muted)}
+.rs-kv dd{margin:0;overflow-wrap:anywhere}
+.rs-src{font-size:12px;color:var(--muted)}
+.rs-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px;cursor:default}
+.rs-actions .btn{text-decoration:none}
+.rs-ask{display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px}
+.rs-ask b{flex:1 1 100%;font-size:13px}
+.rs-group{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-3);border-radius:999px;padding:3px 9px;white-space:nowrap;flex-shrink:0}
+.rs-text{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.rs-types{display:flex;flex-direction:column;gap:8px}
+.rs-type{display:flex;gap:8px;align-items:center}
+.rs-type .input:first-child{flex:0 0 190px;width:auto;min-width:0}
+.rs-type .input:nth-child(2){flex:1 1 200px;width:auto;min-width:0}
+@media (max-width:640px){ .rs-type{flex-wrap:wrap} .rs-type .input:first-child{flex:1 1 60%} .rs-type .input:nth-child(2){flex:1 1 100%;order:3} }
+
+.rs-text{white-space:pre-wrap}
+a.btn,a.btn:hover{text-decoration:none}
+.rs-link{overflow-wrap:anywhere}
+.inbox-h{font-size:14px;margin:18px 0 6px}
+.inbox-pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.5;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px;margin:0;max-height:360px;overflow:auto}
+body.inbox-on main,body.inbox-on .tabs,body.inbox-on .menu-wrap,body.inbox-on .app-footer{display:none}
+
 /* ================= Toasts ================= */
 .toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(400px,calc(100vw - 32px))}
 .toast{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:10px 12px 10px 14px;border-radius:9px;box-shadow:var(--shadow-lg);font-size:13px;display:flex;gap:10px;align-items:flex-start;animation:pop .2s ease-out;border-left:4px solid var(--primary)}
@@ -526,6 +551,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
     <nav class="tabs" role="tablist" aria-label="Main sections">
       <button class="tab active" role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
       <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Job Tracker <span class="tab-count" id="tabCountJobs">0</span></button>
+      <button class="tab" role="tab" data-tab="research" aria-selected="false">Job Research <span class="tab-count" id="tabCountRs">0</span></button>
       <button class="tab" role="tab" data-tab="notes" aria-selected="false">Interview Notes <span class="tab-count" id="tabCountNotes">0</span></button>
     </nav>
     <div class="appbar-actions">
@@ -607,6 +633,20 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
     <div id="trackerBody"></div>
   </section>
 
+  <section id="tab-research" class="tab-panel" role="tabpanel" hidden>
+    <div class="page-head">
+      <div><h1>Job Research</h1><p id="rsStatus"></p></div>
+      <div class="head-actions"><button type="button" class="btn" data-action="rs-criteria">Search criteria</button></div>
+    </div>
+    <div class="toolbar card">
+      <div class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="rsSearch" class="input" type="search" placeholder="Search results…" aria-label="Search results" autocomplete="off"></div>
+      <select id="rsView" class="input" aria-label="Show"></select>
+      <select id="rsSource" class="input" aria-label="Filter by source"></select>
+    </div>
+    <div id="rsBody"></div>
+  </section>
+
   <!-- ============ INTERVIEW NOTES ============ -->
   <section id="tab-notes" class="tab-panel" role="tabpanel" hidden>
     <div class="page-head">
@@ -642,6 +682,17 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
     <div id="notesBody"></div>
   </section>
 </main>
+<section id="inbox" class="container" hidden>
+  <div class="page-head"><div><h1>Research inbox</h1><p>Used by Claude to deliver job research. Posts are added to Job Research only.</p></div></div>
+  <div class="card" style="padding:16px">
+    <p id="inboxStatus" role="status" style="font-weight:600"></p>
+    <h2 class="inbox-h">Search criteria</h2><pre id="inboxCriteria" class="inbox-pre"></pre>
+    <h2 class="inbox-h"><label for="inboxJson">Results (JSON)</label></h2>
+    <textarea id="inboxJson" class="input" rows="10" spellcheck="false" placeholder='{"runId":"2027-01-05","jobs":[{"title":"","company":"","location":"","salary":"","experience":"","description":"","requirements":"","source":"","url":"","postedDate":"YYYY-MM-DD","deadline":"YYYY-MM-DD","jobType":"","reason":"","openedOriginal":true}]}'></textarea>
+    <button type="button" class="btn btn-primary" id="inboxSubmit" data-action="inbox-submit" style="margin-top:12px" disabled>Submit results</button>
+    <h2 class="inbox-h">Report</h2><pre id="inboxResult" class="inbox-pre" role="status">Nothing submitted yet.</pre>
+  </div>
+</section>
 <footer class="app-footer">Adrian Jobtrack · Data is saved automatically in this browser (localStorage). Use <b>Data → Export JSON backup</b> to keep a copy.</footer>
 
 <div id="modalRoot" class="overlay" hidden></div>
@@ -983,6 +1034,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
     /* ---------- first sign-in on a device ---------- */
     linkDialog() {
       if (this.linking || !this.cloudSnapshot) return;
+      if (this.opts.cloudOnly && this.opts.cloudOnly()) { if (Object.keys(this.cloudSnapshot).length) this.useCloud(); return; }
       this.linking = true;
       const cloud = this.cloudSnapshot, done = () => { this.linking = false; };
       const here = this.describe(this.opts.getState());
@@ -1311,7 +1363,7 @@ const ICON = (() => {
    ========================================================= */
 function defaultSettings(){ return { theme:'system', trackerView:'kanban', notesView:'cards', customCategories:[] }; }
 function emptyState(){
-  return { version:SCHEMA_VERSION, jobs:[], notes:[], leads:[], research:null, activity:[], settings:defaultSettings(), meta:{ createdAt:nowISO(), savedAt:null } };
+  return { version:SCHEMA_VERSION, jobs:[], notes:[], leads:[], research:defaultResearch(), activity:[], settings:defaultSettings(), meta:{ createdAt:nowISO(), savedAt:null } };
 }
 const S = () => Store.state;
 
@@ -1510,7 +1562,7 @@ function validateData(raw){
     customCategories: Array.isArray(s.customCategories) ? s.customCategories.map(nStr).map(x=>x.trim()).filter(Boolean) : []
   };
   const meta = { createdAt: nTs(data.meta && data.meta.createdAt, nowISO()), savedAt: nTs(data.meta && data.meta.savedAt, null) };
-  return { fatal:false, errors, warnings, state:{ version:SCHEMA_VERSION, jobs, notes, leads:(Array.isArray(data.leads) ? data.leads : []).filter(l => l && typeof l.id==='string' && l.id).sort((a,b) => a.id<b.id ? -1 : a.id>b.id ? 1 : 0), research:data.research && typeof data.research==='object' ? data.research : null, activity, settings, meta } };
+  return { fatal:false, errors, warnings, state:{ version:SCHEMA_VERSION, jobs, notes, leads:normalizeLeads(data.leads), research:normalizeResearch(data.research), activity, settings, meta } };
 }
 
 /* =========================================================
@@ -1649,6 +1701,271 @@ function runAutoStatus(){
     }
   });
   return { moved, missing };
+}
+
+/* =========================================================
+   5b. JOB RESEARCH — posts, search criteria, duplicates
+   A "lead" is a job post found by Claude or on a company site. It lives
+   in state.leads. Once the user confirms an application it is linked to
+   a tracker job (lead.jobId). Anything a post does not say stays empty
+   and is shown as "Not provided".
+   ========================================================= */
+const LEAD_SOURCES = ['LinkedIn Jobs','LinkedIn Post','VietnamWorks','Indeed','TopCV','CareerViet','Company site','Other'];
+const LEAD_TEXT_MAX = 8000, LEAD_STALE_DAYS = 45, LEAD_SLIM_DAYS = 30, INBOX_MAX = 50;
+const LEAD_TEXT_FIELDS = { title:200, company:160, location:200, salaryText:160, experience:300, group:60, reason:400, foundVia:40 };
+function defaultProfile(){ return { types:[], locations:'', maxYears:null, minSalary:null, companies:'', exclude:'', notes:'', savedAt:null }; }
+function defaultResearch(){ return { profile:defaultProfile(), feeds:[], feedsOff:[], hidden:[], lastRun:null }; }
+const leadJob = l => l.jobId ? findJob(l.jobId) : null;
+const findLead = id => S().leads.find(l => l.id===id) || null;
+
+/** Lower case, no Vietnamese accents. Same length as the (NFC) input, so positions still match. */
+function plain(s){ return String(s==null?'':s).normalize('NFC').split('').map(c => c==='đ'||c==='Đ' ? 'd' : (c.normalize('NFD')[0] || c).toLowerCase()[0]).join(''); }
+/** Words only, with common spellings of Vietnamese cities unified. Padded with spaces for whole-word search. */
+function words(s){
+  let t = ' '+plain(s).replace(/[^a-z0-9+#]+/g,' ').trim()+' ';
+  t = t.replace(/ (?:thanh pho |tp )?(?:ho chi minh|hcmc|tphcm|hcm|sai gon|saigon)(?: city)? /g,' ho chi minh ').replace(/ hanoi /g,' ha noi ').replace(/ danang /g,' da nang ');
+  return t;
+}
+const hasWords = (hay, needle) => { const n = words(needle); return n.trim() ? hay.includes(n) : false; };
+const splitKeywords = v => String(v||'').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+
+function readSalary(raw){
+  const s = plain(raw), none = { min:null, max:null, currency:null, period:'Monthly' };
+  const cur = /usd|us\$|\$|do la/.test(s) && !/s\$|sgd/.test(s.replace(/us\$/g,'')) ? 'USD' : /sgd|s\$/.test(s) ? 'SGD' : /eur|€/.test(s) ? 'EUR' : /trieu|vnd|₫|dong\b|\btr\b|\dtr\b|\dd\b|\d d\b|million|\bmil\b|\dm\b/.test(s) ? 'VND' : null;
+  if (!cur || /\b(gio|hour|hourly|ngay|day|daily|week|tuan)\b/.test(s)) return none;
+  const UNIT = { trieu:1e6, tr:1e6, million:1e6, mil:1e6, m:1e6, k:1e3, nghin:1e3, ngan:1e3, ty:1e9 };
+  const nums = []; const re = /(\d[\d.,]*)\s*(trieu|tr|million|mil|m|k|nghin|ngan|ty)?(?![a-z0-9])|(\d[\d.,]*)(?=\s*[a-z₫$€])/g; let m;
+  while ((m = re.exec(s)) && nums.length<2){
+    const t = (m[1] || m[3]).replace(/[.,]+$/,'');
+    const n = /^\d{1,3}([.,]\d{3})+$/.test(t) ? Number(t.replace(/[.,]/g,'')) : Number(t.replace(',','.'));
+    if (isFinite(n)) nums.push({ n, u: m[2] ? UNIT[m[2]] : 0 });
+  }
+  if (!nums.length) return none;
+  if (nums[1] && !nums[0].u && nums[1].u && nums[0].n<1e4) nums[0].u = nums[1].u;
+  const v = nums.map(x => Math.round(x.n*(x.u||1)*100)/100);
+  if (cur==='VND' && v.some(x => x<1e5)) return none;               // unit unclear: keep only the original wording
+  const period = /\b(year|yearly|annum|annual|annually|yr|nam)\b/.test(s) ? 'Annual' : 'Monthly';
+  let min = v[0], max = v.length>1 ? v[1] : v[0];
+  if (v.length===1){
+    if (/\b(up to|upto|toi|den|duoi|under|max|maximum|toi da)\b/.test(s)) min = null;
+    else if (/\b(from|tu|tren|above|over|min|minimum|toi thieu)\b|>|\+/.test(s)) max = null;
+  }
+  if (min!=null && max!=null && min>max) [min, max] = [max, min];
+  return { min, max, currency:cur, period };
+}
+/** Minimum years asked for, or null when the text does not say. */
+function readYears(raw){
+  const NUM = { one:1, mot:1, two:2, hai:2, three:3, ba:3, four:4, bon:4, five:5, six:6, seven:7, eight:8, ten:10 };
+  const s = plain(raw).replace(/\b(one|mot|two|hai|three|ba|four|bon|five|six|seven|eight|ten)(?= (?:\(\d+\) )?(?:or more |full )?(?:years?|nam)\b)/g, w => NUM[w]).replace(/(\d) \(\d+\) /g, "$1 ").replace(/(\d) (?:or more|full) (?=year)/g, "$1 "); if (!s.trim()) return null;
+  if (/khong (yeu cau|can)|chua co kinh nghiem|no experience|not required|entry level/.test(s)) return 0;
+  const m = /(\d+(?:[.,]\d+)?)\s*(?:\+|(?:-|–|—|den|to|~)\s*\d+(?:[.,]\d+)?)?\s*\+?\s*(nam|years?|yrs?|thang|months?)\b/.exec(s);
+  if (!m) return null;
+  if (/(duoi|less than|under|up to)\s*$/.test(s.slice(0, m.index))) return 0;
+  const n = Number(m[1].replace(',','.'));
+  return /^(thang|month)/.test(m[2]) ? Math.round(n/12*10)/10 : n;
+}
+const RX_VN_CITY = /\b(ho chi minh|hcmc?|tphcm|sai ?gon|ha ?noi|da ?nang|binh duong|dong nai|hai phong|can tho|bac ninh|long an|hung yen|ba ria|vung tau|khanh hoa|nha trang|quang ninh|hai duong|hue|an giang|bac giang|bac lieu|ben tre|binh dinh|binh phuoc|binh thuan|ca mau|dak lak|dong thap|gia lai|ha nam|ha tinh|hau giang|hoa binh|kien giang|kon tum|lam dong|lang son|lao cai|nam dinh|nghe an|ninh binh|ninh thuan|phu tho|phu yen|quang binh|quang nam|quang ngai|quang tri|soc trang|son la|tay ninh|thai binh|thai nguyen|thanh hoa|tien giang|tra vinh|vinh long|vinh phuc|yen bai)\b/;
+
+/* ---------- validation ---------- */
+function httpUrl(v){ const s = nStr(v).trim(); return /^https?:\/\/[^\s]+$/i.test(s) ? s.slice(0,2000) : ''; }
+function normalizeLead(l){
+  if (!l || typeof l!=='object' || Array.isArray(l) || typeof l.id!=='string' || !l.id.trim()) return null;
+  const w = [], out = { id:l.id.trim(), source: LEAD_SOURCES.includes(l.source) ? l.source : 'Other' };
+  Object.keys(LEAD_TEXT_FIELDS).forEach(k => { out[k] = nStr(l[k]).trim().slice(0, LEAD_TEXT_FIELDS[k]); });
+  out.url = httpUrl(l.url);
+  out.altLinks = Array.isArray(l.altLinks) ? l.altLinks.filter(a => a && httpUrl(a.url)).map(a => ({ source: LEAD_SOURCES.includes(a.source) ? a.source : 'Other', url:httpUrl(a.url) })) : [];
+  let mn = nNum(l.salaryMin,'',w), mx = nNum(l.salaryMax,'',w);
+  if (mn!=null && mx!=null && mn>mx){ const t = mn; mn = mx; mx = t; }
+  out.salaryMin = mn; out.salaryMax = mx;
+  out.currency = CURRENCIES.includes(l.currency) ? l.currency : 'VND';
+  out.salaryPeriod = l.salaryPeriod==='Annual' ? 'Annual' : 'Monthly';
+  out.postedDate = nDate(l.postedDate,'',w); out.postedApprox = !!l.postedApprox && !!out.postedDate;
+  out.deadline = nDate(l.deadline,'',w);
+  out.description = nStr(l.description).slice(0, LEAD_TEXT_MAX);
+  out.requirements = nStr(l.requirements).slice(0, LEAD_TEXT_MAX);
+  out.dismissed = !!l.dismissed;
+  out.closed = !!l.closed;
+  out.checkedAt = nDate(l.checkedAt,'',w);            // day the post was last seen open
+  out.researchedAt = nDate(l.researchedAt,'',w);
+  out.applyOpenedAt = l.applyOpenedAt ? nTs(l.applyOpenedAt, null) : null;   // Apply was pressed, answer still open
+  out.similarTo = typeof l.similarTo==='string' ? l.similarTo : '';
+  out.jobId = typeof l.jobId==='string' && l.jobId ? l.jobId : null;
+  out.createdAt = nTs(l.createdAt, nowISO()); out.updatedAt = nTs(l.updatedAt, out.createdAt);
+  return out;
+}
+const byId = (a,b) => a.id<b.id ? -1 : a.id>b.id ? 1 : 0;   // stable order, identical on every device
+function normalizeLeads(list){
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).map(normalizeLead).filter(l => l && !seen.has(l.id) && seen.add(l.id)).sort(byId);
+}
+function normalizeProfile(p){
+  const out = defaultProfile(); p = p && typeof p==='object' ? p : {};
+  const txt = (v,n) => (Array.isArray(v) ? v.join(', ') : nStr(v)).trim().slice(0,n), num = v => v==null || v==='' || !isFinite(Number(v)) || Number(v)<0 ? null : Number(v);
+  (Array.isArray(p.types) ? p.types : []).slice(0,30).forEach(t => {
+    const keywords = txt(t && t.keywords, 500), name = txt(t && t.name, 60) || splitKeywords(keywords)[0] || '';
+    if (splitKeywords(keywords).length) out.types.push({ name:name.slice(0,60), keywords });
+  });
+  ['locations','companies','exclude'].forEach(k => { out[k] = txt(p[k],500); }); out.notes = txt(p.notes,1500);
+  out.maxYears = num(p.maxYears); out.minSalary = num(p.minSalary) || null;
+  out.savedAt = p.savedAt ? nTs(p.savedAt, null) : null;
+  return out;
+}
+function normalizeRun(r){
+  if (!r || typeof r!=='object' || !r.at) return null;
+  const n = v => Math.max(0, Math.round(Number(v)||0));
+  return { at:nTs(r.at, nowISO()), runId:nStr(r.runId).slice(0,80), added:n(r.added), known:n(r.known), rejected:n(r.rejected) };
+}
+function normalizeResearch(r){
+  r = r && typeof r==='object' && !Array.isArray(r) ? r : {};
+  const base = defaultResearch(), out = {}; Object.keys(r).forEach(k => { if (!(k in base)) out[k] = r[k]; });   // settings of the earlier version are carried along unused
+  Object.assign(out, base);
+  const strs = v => Array.from(new Set((Array.isArray(v) ? v : []).filter(x => typeof x==='string' && x && x.length<=200)));
+  out.profile = normalizeProfile(r.profile);
+  (Array.isArray(r.feeds) ? r.feeds : []).forEach(f => { if (f && ['sr','gh','lv','as'].includes(f.type) && /^[\w.\- ]{1,80}$/.test(nStr(f.slug)) && !out.feeds.some(x => x.type===f.type && x.slug===f.slug)) out.feeds.push({ type:f.type, slug:f.slug, name:nStr(f.name).trim().slice(0,80) || f.slug }); });
+  out.feedsOff = strs(r.feedsOff); out.hidden = strs(r.hidden).slice(-2000);
+  out.lastRun = normalizeRun(r.lastRun);
+  return out;
+}
+
+/* ---------- links ---------- */
+/** Turns search-page links into the direct link of the selected job. */
+function cleanLeadUrl(v){
+  const r = normalizeUrl(v || ''); if (!r.ok || !r.v) return r;
+  const u = new URL(r.v), h = u.hostname.replace(/^www\./,'');
+  if (/(^|\.)linkedin\.com$/.test(h)){
+    const id = u.searchParams.get('currentJobId');
+    if (id && /^\d+$/.test(id)) return { ok:true, v:'https://www.linkedin.com/jobs/view/'+id+'/' };
+  }
+  if (/(^|\.)indeed\.com$/.test(h)){
+    const jk = u.searchParams.get('vjk') || u.searchParams.get('jk');
+    if (jk && /^[a-z0-9]+$/i.test(jk)) return { ok:true, v:`https://${h==='indeed.com' ? 'www.indeed.com' : h}/viewjob?jk=${jk}` };
+  }
+  Array.from(u.searchParams.keys()).forEach(k => { if (/^(utm_.*|trk.*|refid|trackingid|ref_source|fbclid|gclid|mc_[ce]id)$/i.test(k)) u.searchParams.delete(k); });
+  return { ok:true, v:u.href };
+}
+function sourceOfUrl(v){
+  let u; try { u = new URL(v); } catch(e){ return 'Other'; }
+  const h = u.hostname.toLowerCase(), is = d => h===d || h.endsWith('.'+d);
+  if (is('linkedin.com')) return /^\/(feed|posts|pulse)\b/.test(u.pathname) ? 'LinkedIn Post' : 'LinkedIn Jobs';
+  if (is('vietnamworks.com')) return 'VietnamWorks';
+  if (is('indeed.com')) return 'Indeed';
+  if (is('topcv.vn')) return 'TopCV';
+  if (is('careerviet.vn')) return 'CareerViet';
+  if (is('smartrecruiters.com') || is('greenhouse.io') || is('lever.co') || is('ashbyhq.com')) return 'Company site';
+  return 'Other';
+}
+/** Identity of a post: the site's own job number when the link has one, else the link without tracking parts. */
+function urlKey(v){
+  if (!v) return '';
+  const r = cleanLeadUrl(v); if (!r.ok || !r.v) return '';
+  const u = new URL(r.v), p = u.pathname, src = sourceOfUrl(r.v);
+  let m = null;
+  if (src==='LinkedIn Jobs') m = /\/jobs\/view\/(?:[^/]*?-)?(\d{6,})\/?$/.exec(p);
+  else if (src==='LinkedIn Post') m = /(?:activity|share|ugcPost)[-:](\d{10,})/i.exec(decodeURIComponent(p));
+  else if (src==='Indeed') m = [0, u.searchParams.get('jk')];
+  else if (src==='VietnamWorks') m = /-(\d+)-jv\b/.exec(p);
+  else if (src==='TopCV') m = /(?:\/|-j)(\d+)\.html$/.exec(p);
+  else if (src==='CareerViet') m = /\.([0-9A-F]{6,})\.html$/i.exec(p);
+  if (m && m[1]) return src+':'+m[1].toLowerCase();
+  const q = Array.from(u.searchParams.entries()).sort().map(e => e.join('=')).join('&');
+  return u.hostname.replace(/^(www|m)\./,'')+p.replace(/\/+$/,'').toLowerCase()+(q ? '?'+q : '');
+}
+
+/* ---------- duplicates ---------- */
+const companyKey = s => { const w = words(s), k = w.replace(/ (cong ty|co phan|tnhh|mtv|mot thanh vien|tmcp|thuong mai|ngan hang|cp|ctcp|jsc|joint stock|company|commercial|co|ltd|limited|corporation|corp|inc|llc|group|bank|viet nam|vietnam)(?= )/g,'').trim(); return k || w.trim(); };
+function titleSimilarity(a, b){
+  const A = new Set(words(a).trim().split(' ')), B = new Set(words(b).trim().split(' '));
+  let n = 0; A.forEach(x => { if (B.has(x)) n++; });
+  return n/(A.size+B.size-n || 1);
+}
+const leadKeys = l => [l.url].concat((l.altLinks||[]).map(a => a.url)).map(urlKey).filter(Boolean);
+/** exact = the same post (same link, or same company, title and place); near = same company and a close title. */
+function findDuplicateLead(x){
+  const keys = leadKeys(x), all = S().leads;
+  const byLink = all.find(l => l.id===x.id || (keys.length && leadKeys(l).some(k => keys.includes(k))));
+  if (byLink) return { lead:byLink, exact:true };
+  if (!x.company || !x.title) return null;
+  const ck = companyKey(x.company), same = all.filter(l => l.company && companyKey(l.company)===ck), t = words(x.title), p = words(x.location);
+  const twin = same.find(l => words(l.title)===t && (!l.location || !x.location || words(l.location)===p || words(l.location).includes(p) || p.includes(words(l.location))));
+  if (twin) return { lead:twin, exact:true };
+  const near = same.find(l => titleSimilarity(l.title, x.title)>=0.6);
+  return near ? { lead:near, exact:false } : null;
+}
+/** Quick lookup from posts to tracker jobs, by link or by company and title. */
+function trackerIndex(){
+  const m = new Map();
+  S().jobs.forEach(j => { const k = j.cvUrl && urlKey(j.cvUrl); if (k && !m.has('u'+k)) m.set('u'+k, j); const t = 't'+companyKey(j.company)+'|'+words(j.title); if (!m.has(t)) m.set(t, j); });
+  return m;
+}
+function trackedJob(l, idx){
+  const own = leadJob(l); if (own) return own;
+  idx = idx || trackerIndex();
+  for (const k of leadKeys(l)) if (idx.has('u'+k)) return idx.get('u'+k);
+  return (l.company && l.title && idx.get('t'+companyKey(l.company)+'|'+words(l.title))) || null;
+}
+const LEAD_FILL = ['title','company','location','salaryText','experience','postedDate','deadline','description','requirements','group','reason'];
+/** Copies only what the kept post is missing. Returns true when something changed. */
+function mergeLead(keep, extra){
+  const before = JSON.stringify(keep);
+  LEAD_FILL.forEach(k => { if (!keep[k] && extra[k]){ keep[k] = extra[k]; if (k==='postedDate') keep.postedApprox = !!extra.postedApprox; } });
+  if (extra.deadline && extra.deadline>(keep.deadline||'')) keep.deadline = extra.deadline;      // the post was extended
+  if (keep.salaryMin==null && keep.salaryMax==null && (extra.salaryMin!=null || extra.salaryMax!=null)) ['salaryMin','salaryMax','currency','salaryPeriod'].forEach(k => { keep[k] = extra[k]; });
+  if (extra.url && !leadKeys(keep).includes(urlKey(extra.url))){ if (!keep.url){ keep.url = extra.url; keep.source = extra.source; } else keep.altLinks.push({ source:extra.source, url:extra.url }); }
+  if (JSON.stringify(keep)===before) return false;
+  keep.updatedAt = nowISO(); return true;
+}
+
+/* ---------- search criteria ---------- */
+const splitPlaces = v => String(v||'').split(/[,;\n\/]/).map(x => x.trim()).filter(Boolean);
+/** The job type whose longest keyword is found in the title, or ''. Every word of the keyword must be in the title. */
+function jobTypeOf(title, p){
+  const t = words(title); let best = '', len = 0;
+  p.types.forEach(ty => splitKeywords(ty.keywords).forEach(k => { const ws = words(k).trim(); if (ws && ws.length>len && ws.split(' ').every(w => t.includes(' '+w+' '))){ best = ty.name; len = ws.length; } }));
+  return best;
+}
+/** A left-out word does not count inside one of the user's own keywords: "Manager" is ignored in "Account Manager" if that is a keyword. */
+function excludedWord(title, p){
+  let t = words(title);
+  p.types.map(x => splitKeywords(x.keywords)).flat().map(words).sort((a,b) => b.length-a.length).forEach(k => { if (k.trim() && t.includes(k)) t = t.split(k).join(' | '); });
+  return splitKeywords(p.exclude).filter(x => !p.types.some(ty => splitKeywords(ty.keywords).some(k => words(k)===words(x)))).find(x => hasWords(t, x)) || '';
+}
+/** The line of a post that states the years of experience asked for. Lines about the company itself are skipped. */
+function experienceLine(l){
+  const pick = (txt, strict) => String(txt||'').split('\n').find(x => { const n = x.length<=300 && /experience|kinh nghi[eệ]m/i.test(x) ? readYears(x) : null; return n!=null && n<=15 && !(strict && /\b(we|our|company|cong ty|chung toi|history|since|founded)\b/.test(plain(x))); }) || '';
+  return (pick(l.requirements) || pick(l.description, true)).replace(/^[•\-*\s]+/,'').trim();
+}
+/** Why a post does not fit the criteria, or '' when it fits. Missing details never exclude a post. */
+function whyNot(l, p){
+  if (l.deadline && l.deadline<D.today()) return 'deadline has passed';
+  const ex = excludedWord(l.title, p); if (ex) return `title contains "${ex}"`;
+  const y = l.experience ? readYears(l.experience) : null;
+  if (p.maxYears!=null && y!=null && y>=p.maxYears && !(y===0)) return `asks for ${y}+ years of experience`;
+  const places = splitPlaces(p.locations), at = words(l.location+' , '+l.title);
+  if (places.length && RX_VN_CITY.test(plain(l.location)) && !places.some(x => hasWords(at, x))) return 'location is not in your list';
+  const top = l.salaryMax!=null ? l.salaryMax : l.salaryMin;
+  if (p.minSalary && top!=null && l.currency==='VND' && top/(l.salaryPeriod==='Annual' ? 12 : 1)<p.minSalary) return 'salary is below your minimum';
+  return '';
+}
+const leadFound = l => l.researchedAt || D.toISO(new Date(l.createdAt));
+/** Closed, past its deadline, or without a deadline and not seen open for a long time. */
+function leadStale(l){
+  const t = D.today(); if (l.closed) return true;
+  if (l.deadline) return l.deadline<t;
+  const seen = [leadFound(l), l.checkedAt||''].sort().pop();
+  return D.addDays(seen, LEAD_STALE_DAYS)<t;
+}
+/** Long texts of posts that were dismissed or expired a while ago are dropped to save space. Title and link stay, so they are not added again. */
+function slimLeads(){
+  const lim = D.addDays(D.today(), -LEAD_SLIM_DAYS); let n = 0;
+  S().leads.forEach(l => { if (!l.jobId && (l.description || l.requirements) && (l.dismissed || leadStale(l)) && D.toISO(new Date(l.updatedAt))<lim){ l.description = ''; l.requirements = ''; n++; } });
+  return n;
+}
+
+/* ---------- post → tracker ---------- */
+function leadJobData(l){
+  const extra = [ l.location && 'Location: '+l.location, l.experience && 'Experience: '+l.experience, l.salaryText && 'Salary as posted: '+l.salaryText, l.postedDate && 'Posted: '+D.fmt(l.postedDate), 'Source: '+l.source, 'Found: '+D.fmt(leadFound(l)) ].filter(Boolean).join('\n');
+  return { company:(l.company || 'Company not provided').slice(0,120), title:l.title.slice(0,140), salaryMin:l.salaryMin, salaryMax:l.salaryMax, currency:l.currency, salaryPeriod:l.salaryPeriod, deadline:l.deadline || '',
+    cvUrl:l.url, notes:extra, jobDescription:(l.description+(l.requirements ? (l.description ? '\n\n' : '')+'Requirements\n'+l.requirements : '')).slice(0, JD_MAX) };
 }
 
 /* =========================================================
@@ -1905,15 +2222,17 @@ function renderAll(){
   syncSavedStatus();
   $('#tabCountJobs').textContent = S().jobs.length;
   $('#tabCountNotes').textContent = S().notes.length;
+  $('#tabCountRs').textContent = researchCount();
   if (App.tab==='dashboard') renderDashboard();
   else if (App.tab==='tracker') renderTracker();
+  else if (App.tab==='research') renderResearch();
   else renderNotes();
   App.lastDay = D.today();
 }
 function switchTab(tab){
   App.tab = tab;
   $$('.tab').forEach(b => { const on = b.dataset.tab===tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  ['dashboard','tracker','notes'].forEach(t => { $('#tab-'+t).hidden = t!==tab; });
+  ['dashboard','tracker','research','notes'].forEach(t => { $('#tab-'+t).hidden = t!==tab; });
   renderAll();
   window.scrollTo({ top:0 });
 }
@@ -2444,6 +2763,331 @@ function jobDetailsHTML(job){
 }
 
 /* =========================================================
+   11b. JOB RESEARCH — tab, search criteria, Apply flow
+   ========================================================= */
+const RS = { q:'', view:'new', source:'', limit:60 };
+const RS_NP = '<span class="np">Not provided</span>';
+const leadSalary = l => l.salaryText || salaryText(l, true);
+/** Where a post belongs. idx comes from trackerIndex(). */
+const leadView = (l, idx) => trackedJob(l, idx) ? 'applied' : l.dismissed ? 'dismissed' : leadStale(l) && !l.applyOpenedAt ? 'expired' : 'new';
+const leadRow = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : RS_NP}</dd>`;
+function applyLink(l, cls){ return l.url ? `<a class="btn ${cls} btn-primary" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-action="rs-apply" data-id="${esc(l.id)}">Apply</a>` : `<button type="button" class="btn ${cls} btn-primary" data-action="rs-apply" data-id="${esc(l.id)}">Apply</button>`; }
+function leadCard(l, idx){
+  const job = trackedJob(l, idx), id = esc(l.id), v = leadView(l, idx);
+  return `<article class="card note-card" data-action="rs-open" data-id="${id}" tabindex="0">
+    <div class="nc-head"><div style="min-width:0"><div class="nc-company">${esc(l.title || 'Untitled post')}</div><div class="nc-title">${l.company ? esc(l.company) : RS_NP}</div></div>${l.group ? `<span class="rs-group">${esc(l.group)}</span>` : ''}</div>
+    <dl class="rs-kv">${leadRow('Location',l.location)}${leadRow('Salary',leadSalary(l))}${leadRow('Experience',l.experience.length>90 ? l.experience.slice(0,88)+'…' : l.experience)}${leadRow('Deadline',l.deadline && D.fmt(l.deadline))}</dl>
+    <div class="rs-src">${esc(l.source)} · found ${D.fmt(leadFound(l))}${l.similarTo && findLead(l.similarTo) ? ' · possible duplicate' : ''}</div>
+    <div class="rs-actions" data-action="noop">${v==='applied' ? `${badge(job.status)}${D.valid(job.applicationDate) ? `<span class="rs-src">applied ${D.fmt(job.applicationDate)}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>`
+      : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>`
+      : l.applyOpenedAt ? `<div class="rs-ask"><b>Did you apply for this job?</b><button type="button" class="btn btn-sm btn-primary" data-action="rs-yes" data-id="${id}">Yes, I applied</button><button type="button" class="btn btn-sm" data-action="rs-no" data-id="${id}">Not yet</button></div>`
+      : `${applyLink(l,'btn-sm')}<span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div>
+  </article>`;
+}
+function researchCount(){ const idx = trackerIndex(); return S().leads.filter(l => leadView(l, idx)==='new').length; }
+function renderResearch(){
+  const idx = trackerIndex(), all = S().leads.map(l => ({ l, v:leadView(l, idx) })), n = { new:0, applied:0, dismissed:0, expired:0 }; all.forEach(x => n[x.v]++);
+  const r = S().research, feed = lastFeedRun(), last = Math.max(r.lastRun ? Date.parse(r.lastRun.at) : 0, feed ? feed.at : 0), has = r.profile.types.length>0;
+  $('#rsStatus').textContent = (last ? `Last research ${D.fmt(D.toISO(new Date(last)))} ${new Date(last).toTimeString().slice(0,5)}` : 'No research yet')+` · ${n.new} new`;
+  if (!n[RS.view] && RS.view==='expired') RS.view = 'new';
+  $('#rsView').innerHTML = [['new','New'],['applied','Applied'],['dismissed','Dismissed']].concat(n.expired ? [['expired','Expired']] : []).map(([k,t]) => `<option value="${k}">${t} (${n[k]})</option>`).join(''); $('#rsView').value = RS.view;
+  const sources = LEAD_SOURCES.filter(s => S().leads.some(l => l.source===s)); if (!sources.includes(RS.source)) RS.source = '';
+  $('#rsSource').innerHTML = '<option value="">All sources</option>'+optionsHTML(sources, RS.source); $('#rsSource').value = RS.source;
+  const q = plain(RS.q).trim(), list = all.filter(x => x.v===RS.view && (!RS.source || x.l.source===RS.source) && (!q || plain([x.l.title,x.l.company,x.l.location,x.l.group].join(' ')).includes(q))).map(x => x.l)
+    .sort((a,b) => leadFound(b).localeCompare(leadFound(a)) || (b.postedDate||'').localeCompare(a.postedDate||'') || byId(a,b));
+  const empty = q || RS.source ? ['No matching posts','Try another search or source.'] : RS.view==='applied' ? ['No applications yet','Press Apply on a post, then confirm that you applied.'] : RS.view==='dismissed' ? ['Nothing dismissed',''] : has ? ['No new posts','New posts appear here after the next research.'] : ['Set your search criteria','Claude and the company site check use them to find jobs for you.'];
+  $('#rsBody').innerHTML = list.length ? `<div class="notes-grid">${list.slice(0,RS.limit).map(l => leadCard(l, idx)).join('')}</div>${list.length>RS.limit ? '<div style="text-align:center;margin-top:16px"><button type="button" class="btn" data-action="rs-more">Show more</button></div>' : ''}`
+    : `<div class="card empty"><div class="e-title">${empty[0]}</div>${empty[1] ? `<p>${empty[1]}</p>` : ''}${!has && RS.view==='new' && !q ? '<button type="button" class="btn btn-primary" data-action="rs-criteria">Search criteria</button>' : ''}</div>`;
+}
+function openLead(id){
+  const l = findLead(id); if (!l) return;
+  const job = trackedJob(l), d = v => v ? D.fmt(v) : '', near = l.similarTo && findLead(l.similarTo), link = u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length>90 ? u.slice(0,88)+'…' : u)}</a>`;
+  Modal.open({ title:esc(l.title || 'Untitled post'), size:'lg', body:`<dl class="kv" style="margin-top:0">${leadRow('Company',l.company)}${leadRow('Location',l.location)}${leadRow('Salary range',leadSalary(l))}${leadRow('Experience',l.experience)}${leadRow('Posted date',d(l.postedDate))}${leadRow('Deadline',d(l.deadline))}${leadRow('Source',l.source)}${leadRow('Research date',d(leadFound(l)))}<dt>Application link</dt><dd class="rs-link">${l.url ? link(l.url) : RS_NP}</dd>${l.altLinks.length ? `<dt>Also posted at</dt><dd class="rs-link">${l.altLinks.map(a => esc(a.source)+': '+link(a.url)).join('<br>')}</dd>` : ''}${l.reason ? leadRow('Why it was picked',l.reason) : ''}${near ? leadRow('Possible duplicate',near.title+' · '+(near.company||'')) : ''}</dl>
+    <h3 style="margin:18px 0 6px">Job description</h3><div class="rs-text">${l.description ? esc(l.description) : RS_NP}</div><h3 style="margin:18px 0 6px">Job requirements</h3><div class="rs-text">${l.requirements ? esc(l.requirements) : RS_NP}</div>`,
+    footer:`<button type="button" class="btn" data-action="modal-close">Close</button>${job ? `<button type="button" class="btn btn-primary" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : applyLink(l,'')}` });
+}
+/** The link itself opens the original page. The post then waits for the user's answer, on every device. */
+async function applyLead(id){
+  const l = findLead(id); if (!l) return;
+  if (!l.url) toast('This post has no application link.', 'warn');
+  await new Promise(r => setTimeout(r, 0));            // let the browser follow the link before the card is redrawn
+  if (Modal.isOpen()) await Modal.close(true);
+  l.applyOpenedAt = nowISO(); l.dismissed = false; l.updatedAt = l.applyOpenedAt; RS.view = 'new'; commit();
+}
+function confirmApplied(id){
+  const l = findLead(id); if (!l) return;
+  const before = JSON.parse(JSON.stringify(l)), old = trackedJob(l), oldCopy = old && JSON.parse(JSON.stringify(old)), acts = new Set(S().activity.map(a => a.id)), d = leadJobData(l);
+  let job = old;
+  if (old){                                            // already tracked: link it, fill blanks only, add nothing
+    const next = {}; JOB_FIELDS.forEach(k => { next[k] = old[k]; });
+    ['deadline','cvUrl','jobDescription'].forEach(k => { if (!old[k] && d[k]) next[k] = d[k]; });
+    if (old.salaryMin==null && old.salaryMax==null) ['salaryMin','salaryMax','currency','salaryPeriod'].forEach(k => { next[k] = d[k]; });
+    updateJob(old, next);
+    if (old.status==='Saved') setStatus(old, 'Applied', 'user');
+  } else job = createJob(Object.assign(d, { status:'Applied', applicationDate:D.today() }));
+  l.jobId = job.id; l.applyOpenedAt = null; l.dismissed = false; l.updatedAt = nowISO();
+  commit();
+  toast(old ? `${job.company}: linked to the job already in Job Tracker.` : `${job.company} was added to Job Tracker as Applied.`, 'success', { action:{ label:'Undo', fn:() => {
+    const cur = findLead(id); if (cur) Object.assign(cur, before, { updatedAt:nowISO() });
+    if (old){ const j = findJob(old.id); if (j) Object.assign(j, oldCopy, { updatedAt:nowISO() }); } else S().jobs = S().jobs.filter(j => j.id!==job.id);
+    S().activity = S().activity.filter(a => acts.has(a.id) || a.jobId!==job.id);
+    commit();
+  } } });
+}
+function patchLead(id, patch, msg, undo){
+  const l = findLead(id); if (!l) return;
+  Object.assign(l, patch, { updatedAt:nowISO() }); commit();
+  if (msg) toast(msg, 'success', undo ? { action:{ label:'Undo', fn:() => patchLead(id, undo) } } : undefined);
+}
+
+/* ---------- search criteria form ---------- */
+const typeRow = t => `<div class="rs-type"><input class="input" data-k="name" value="${esc(t.name)}" maxlength="60" placeholder="Job type" aria-label="Job type"><input class="input" data-k="keywords" value="${esc(t.keywords)}" maxlength="500" placeholder="Keywords, separated by commas" aria-label="Keywords"><button type="button" class="icon-btn danger" data-action="rs-type-remove" aria-label="Remove" title="Remove">${ICON('trash',14)}</button></div>`;
+function openCriteria(draft){
+  const p = draft || S().research.profile, inp = (k,l,v,o) => fld(k,l,`<input class="input" id="f_${k}" name="${k}" value="${esc(v==null ? '' : v)}"${o && o.attr || ''}>`,o);
+  Modal.open({ title:'Search criteria', size:'lg', body:`<form id="rsForm" autocomplete="off"><h3 style="margin-bottom:8px">Job types and keywords</h3><div class="rs-types">${(p.types.length ? p.types : [{ name:'', keywords:'' }]).map(typeRow).join('')}</div><button type="button" class="btn btn-sm" style="margin:10px 0 18px" data-action="rs-type-add">+ Add job type</button>
+    <div class="form-grid">${inp('locations','Locations',p.locations,{hint:'Separated by commas. Leave empty for anywhere.'})}${inp('maxYears','Years of experience required, less than',p.maxYears,{attr:' type="number" min="0" max="50" step="0.5"', hint:'Posts that do not state it are kept.'})}${inp('minSalary','Minimum salary per month (VND)',p.minSalary==null ? '' : Number(p.minSalary).toLocaleString('en-US'),{attr:' inputmode="numeric"', hint:'Optional. Posts without a salary are kept.'})}${inp('companies','Preferred companies',p.companies)}${inp('exclude','Leave out these titles',p.exclude,{full:1, hint:'A word is ignored where it is part of one of your own keywords.'})}${fld('notes','Notes for Claude',`<textarea class="input" rows="3" id="f_notes" name="notes" maxlength="1500" placeholder="Anything else Claude should consider">${esc(p.notes)}</textarea>`,{full:1})}</div></form>`,
+    footer:`${S().research.profile.types.length ? '' : '<button type="button" class="btn btn-ghost" data-action="rs-crit-load">Load from file</button><span style="flex:1"></span>'}<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="button" class="btn btn-primary" data-action="rs-crit-save">Save criteria</button>` });
+  if (draft) Modal.dirty = true;
+}
+function loadCriteriaFile(){
+  const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json';
+  f.onchange = async () => {
+    let p = null; try { p = normalizeProfile(JSON.parse(await f.files[0].text())); } catch(e){}
+    if (!p || !p.types.length){ toast('This file has no search criteria.', 'warn'); return; }
+    openCriteria(p); toast('Criteria loaded. Check them, then press Save criteria.', 'info');
+  };
+  f.click();
+}
+async function saveCriteria(){
+  const fm = $('#rsForm'), v = k => fm.elements[k].value.trim(), types = $$('.rs-type', fm).map(r => ({ name:$('[data-k=name]', r).value.trim(), keywords:$('[data-k=keywords]', r).value.trim() }));
+  const bad = types.find(t => t.name && !splitKeywords(t.keywords).length);
+  if (bad){ toast(`Add at least one keyword for "${bad.name}".`, 'warn'); return; }
+  if (!types.some(t => t.keywords)){ toast('Add at least one job type with keywords.', 'warn'); return; }
+  S().research.profile = normalizeProfile({ types, locations:v('locations'), maxYears:v('maxYears'), minSalary:v('minSalary').replace(/[^\d]/g,''), companies:v('companies'), exclude:v('exclude'), notes:v('notes'), savedAt:nowISO() });
+  try { localStorage.removeItem(FEED_RUN_KEY); } catch(e){}
+  await Modal.close(true); commit('Search criteria saved.');
+  setTimeout(autoFeeds, 1500);
+}
+
+/* =========================================================
+   11d. RESEARCH INBOX — the page Claude uses (#research-inbox)
+   It shows the search criteria and takes results as JSON. It can only
+   add posts to Job Research: it never edits tracker jobs or notes.
+   ========================================================= */
+const inboxOn = () => location.hash==='#research-inbox';
+const Inbox = { busy:false, timer:null };
+const inboxText = (v, n) => { const s = (Array.isArray(v) ? v.join('\n') : nStr(v)).trim(); return /^(not provided|not stated|n\/?a|none|null|unknown|-+|kh[oô]ng c[oó]|kh[oô]ng r[oõ])\.?$/i.test(s) ? '' : s.slice(0,n); };
+function inboxDate(v){ const s = inboxText(v,40), m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(s), iso = m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : s.slice(0,10); return D.valid(iso) ? iso : ''; }
+function hash36(s){ let a = 0x811c9dc5, b = 0x1505; for (let i = 0; i<s.length; i++){ const c = s.charCodeAt(i); a = Math.imul(a^c, 0x01000193); b = (Math.imul(b,33)+c)|0; } return (a>>>0).toString(36)+(b>>>0).toString(36); }
+/** One submitted job → { lead } or { error }. */
+function inboxLead(x, prof){
+  if (!x || typeof x!=='object' || Array.isArray(x)) return { error:'is not an object' };
+  const title = inboxText(x.title,200), raw = inboxText(x.url,2000); if (!title) return { error:'has no title' };
+  const u = /^https?:\/\//i.test(raw) ? cleanLeadUrl(raw) : { ok:false }; if (!u.ok || !u.v) return { error:'has no valid http(s) link in "url"' };
+  const site = sourceOfUrl(u.v), said = nStr(x.source).trim(), src = site!=='Other' ? site : LEAD_SOURCES.find(s => s.toLowerCase()===said.toLowerCase() && ['Company site','LinkedIn Post'].includes(s)) || 'Other';
+  const salaryText = inboxText(x.salary,160), pay = readSalary(salaryText), posted = inboxDate(x.postedDate), today = D.today(), typed = prof.types.find(t => t.name.toLowerCase()===nStr(x.jobType).trim().toLowerCase());
+  const l = normalizeLead({ id:'web_'+hash36(urlKey(u.v)), source:src, title, company:inboxText(x.company,160), location:inboxText(x.location,200), salaryText, salaryMin:pay.min, salaryMax:pay.max, currency:pay.currency, salaryPeriod:pay.period, experience:inboxText(x.experience,300),
+    url:u.v, postedDate:posted && posted<=today ? posted : '', deadline:inboxDate(x.deadline), description:inboxText(x.description,LEAD_TEXT_MAX), requirements:inboxText(x.requirements,LEAD_TEXT_MAX), reason:inboxText(x.reason,400), group:typed ? typed.name : jobTypeOf(title, prof), foundVia:'Claude', researchedAt:today, checkedAt:x.openedOriginal===true ? today : '' });
+  if (!l.experience) l.experience = experienceLine({ requirements:l.requirements, description:'' });
+  return { lead:l };
+}
+/** Applies one batch to the state. Returns a report; touched holds the cloud parts that must be saved. */
+function applyInbox(text){
+  const clean = String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''); let data;
+  try { data = JSON.parse(clean); } catch(e){ return { fatal:'The text is not valid JSON: '+e.message }; }
+  const jobs = Array.isArray(data) ? data : data && data.jobs;
+  if (!Array.isArray(jobs)) return { fatal:'Expected an object with a "jobs" list.' };
+  if (jobs.length>INBOX_MAX) return { fatal:`At most ${INBOX_MAX} jobs per submission. This one has ${jobs.length}. Nothing was added.` };
+  const prof = S().research.profile, idx = trackerIndex(), rep = { added:[], known:[], rejected:[], touched:[] };
+  if (slimLeads()) Store.save();
+  jobs.forEach((x,i) => {
+    const r = inboxLead(x, prof), name = `${i+1}. ${inboxText(x && x.title,80) || 'Job'}`;
+    if (r.error){ rep.rejected.push(`${name}: ${r.error}`); return; }
+    const l = r.lead, no = whyNot(l, prof); if (no){ rep.rejected.push(`${name}: ${no}`); return; }
+    if (trackedJob(l, idx)){ rep.known.push(`${name}: already in Job Tracker`); return; }
+    const dup = findDuplicateLead(l);
+    if (dup && dup.exact){ const had = mergeLead(dup.lead, l); if (had) rep.touched.push('lead_'+dup.lead.id); rep.known.push(`${name}: already in Job Research${had ? ', missing details filled in' : ''}`); return; }
+    if (dup) l.similarTo = dup.lead.id;
+    S().leads.push(l); rep.added.push(name+(dup ? ' (possible duplicate, kept)' : '')); rep.touched.push('lead_'+l.id);
+  });
+  S().leads.sort(byId);
+  S().research.lastRun = normalizeRun({ at:nowISO(), runId:data.runId, added:rep.added.length, known:rep.known.length, rejected:rep.rejected.length });
+  rep.touched.push('researchRun');
+  return rep;
+}
+function inboxState(){
+  const c = window.CloudSync;
+  if (!c || !c.opts || c.state==='unavailable') return { ok:false, text:'Cloud sync is not available. Reload this page.' };
+  if (c.state==='link') return { ok:false, text:'This account has no cloud data yet. Set up sync on your own computer first.' };
+  if (!c.user) return { ok:false, text:c.state==='connecting' ? 'Connecting…' : 'Not signed in. Use the "Sign in to sync" button at the top right.' };
+  if (!c.merged) return { ok:false, text:c.state==='error' ? 'Sync error. Reload this page.' : 'Loading data from the cloud…' };
+  if (!S().research.profile.types.length) return { ok:false, text:'No search criteria are saved yet. The user must save them in the app first.' };
+  return { ok:true, text:'Ready' };
+}
+function inboxCriteria(){
+  const p = S().research.profile;
+  return JSON.stringify({ today:D.today(), jobTypes:p.types.map(t => ({ name:t.name, keywords:splitKeywords(t.keywords) })), locations:splitKeywords(p.locations), experienceRequiredLessThanYears:p.maxYears, minimumSalaryPerMonthVND:p.minSalary, preferredCompanies:splitKeywords(p.companies), leaveOutTitles:splitKeywords(p.exclude), notesFromUser:p.notes,
+    alreadyCollected:S().leads.filter(l => l.url && !leadStale(l)).sort((a,b) => leadFound(b).localeCompare(leadFound(a))).slice(0,150).map(l => l.url) }, null, 1);
+}
+function renderInbox(){
+  const on = inboxOn(); document.body.classList.toggle('inbox-on', on); $('#inbox').hidden = !on; if (!on) return;
+  const st = inboxState(), put = (el, t) => { if (el.textContent!==t) el.textContent = t; };
+  put($('#inboxStatus'), 'Status: '+st.text); put($('#inboxCriteria'), st.ok ? inboxCriteria() : 'Shown when the status is Ready.');
+  $('#inboxSubmit').disabled = !st.ok || Inbox.busy;
+}
+async function submitInbox(){
+  const out = $('#inboxResult'), box = $('#inboxJson'); if (Inbox.busy || !inboxState().ok) return;
+  const rep = applyInbox(box.value);
+  if (rep.fatal){ out.textContent = 'NOT SAVED. '+rep.fatal; return; }
+  Inbox.busy = true; Store.save(); renderAll();
+  const sum = `Added ${rep.added.length} · Already known ${rep.known.length} · Rejected ${rep.rejected.length}`, list = (h, a) => a.length ? `\n\n${h}\n${a.join('\n')}` : '';
+  const text = sum+list('ADDED',rep.added)+list('ALREADY KNOWN',rep.known)+list('REJECTED',rep.rejected);
+  out.textContent = 'Saving to cloud…\n'+text;
+  const saved = () => { const c = window.CloudSync, P = c.parts(), B = c.meta.base; return rep.touched.every(k => P[k] && B[k] && B[k].l===P[k].h); };
+  let ok = false; for (let i = 0; i<60 && !(ok = saved()); i++) await new Promise(r => setTimeout(r, 500));
+  Inbox.busy = false; if (ok) box.value = '';
+  out.textContent = (ok ? 'SAVED TO CLOUD. ' : 'NOT CONFIRMED YET. Keep this page open and submit the same text again later; nothing will be added twice. ')+text;
+  renderInbox();
+}
+function startInbox(){ const go = () => { clearInterval(Inbox.timer); renderInbox(); if (inboxOn()) Inbox.timer = setInterval(renderInbox, 1000); }; window.addEventListener('hashchange', go); go(); }
+
+
+/* =========================================================
+   11c. COMPANY CAREER SITES — automatic job fetching
+   Reads the public job feeds that hiring systems offer for this
+   purpose (no key, no account, no cost). Only posts located in
+   Vietnam that fit the search criteria are added.
+   ========================================================= */
+const FEEDS = [
+  ['sr','BoschGroup','Bosch'],['sr','AccorHotel','Accor hotels'],['sr','SGS','SGS'],['sr','Eurofins','Eurofins'],['sr','Grab','Grab'],['sr','AveryDennison','Avery Dennison'],
+  ['sr','HMGroup','H&M'],['sr','Expeditors','Expeditors'],['sr','Endava','Endava'],['sr','NielsenIQ','NielsenIQ'],['sr','Ubisoft2','Ubisoft'],
+  ['gh','opswat','OPSWAT'],['gh','axon','Axon'],['gh','agoda','Agoda'],['gh','binance','Binance'],['gh','appier','Appier'],['gh','inmobi','InMobi'],
+  ['lv','amanotes','Amanotes'],['as','skymavis','Sky Mavis'],['as','thoughtworks','Thoughtworks']
+].map(([type,slug,name]) => ({ type, slug, name }));
+const FEED_RUN_KEY = 'adrianJobtrack.feedRun', FEED_EVERY = 12*3600e3, FEED_MAX_NEW = 40;
+const Feed = { busy:false };
+const FEED_SKIP_KEY = 'adrianJobtrack.feedSkip';     // posts already read and left out, so they are not read again
+const feedKey = f => f.type+':'+f.slug;
+const allFeeds = () => FEEDS.concat(S().research.feeds.filter(f => !FEEDS.some(x => feedKey(x)===feedKey(f))));
+const activeFeeds = () => allFeeds().filter(f => !S().research.feedsOff.includes(feedKey(f)));
+const feedPrefix = f => 'feed_'+f.type+'_'+f.slug.replace(/[^\w-]/g,'-')+'_';
+const isFeedLead = l => l.id.startsWith('feed_');
+const VN_PLACE = / (viet nam|vietnam|vn|ha noi|hanoi|ho chi minh|hcm|hcmc|tphcm|sai gon|saigon|da nang|danang|hai phong|binh duong|dong nai|can tho|bac ninh|hung yen) /;
+const inVietnam = s => VN_PLACE.test(' '+plain(s).replace(/[^a-z0-9]+/g,' ').trim()+' ');
+const lastFeedRun = () => { try { return JSON.parse(localStorage.getItem(FEED_RUN_KEY)) || null; } catch(e){ return null; } };
+
+async function getJSON(url){
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
+  try { const r = await fetch(url, { signal:c.signal, credentials:'omit', referrerPolicy:'no-referrer' }); if (!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function pooled(items, size, fn){
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length:Math.min(size, items.length) }, async () => { while (i<items.length){ const n = i++; try { out[n] = await fn(items[n]); } catch(e){ out[n] = { error:e }; } } }));
+  return out;
+}
+function htmlText(h){
+  const d = new DOMParser().parseFromString(String(h||''), 'text/html');
+  d.querySelectorAll('script,style').forEach(x => x.remove());
+  d.querySelectorAll('li').forEach(x => x.prepend('• '));
+  d.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
+  d.querySelectorAll('p,div,li,ul,ol,h1,h2,h3,h4,h5,h6,tr').forEach(x => x.append('\n'));
+  return d.body.textContent.replace(/[\u00a0\t ]+/g,' ').split('\n').map(x => x.trim()).filter(x => x && x!=='•').join('\n').replace(/•\n+/g,'• ');
+}
+const isoDay = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? D.toISO(d) : null; };
+async function readFeed(f){
+  const s = encodeURIComponent(f.slug);
+  if (f.type==='sr'){
+    const out = []; let total = 0;
+    do {
+      const r = await getJSON(`https://api.smartrecruiters.com/v1/companies/${s}/postings?country=vn&limit=100&offset=${out.length}`);
+      total = r.totalFound||0; if (!r.content || !r.content.length) break;
+      out.push(...r.content);
+    } while (out.length<total && out.length<1000);
+    if (out.length<total) throw new Error('incomplete');
+    return out.map(p => ({ id:p.id, title:p.name, location:(p.location||{}).fullLocation || (p.location||{}).city, posted:isoDay(p.releasedDate), url:`https://jobs.smartrecruiters.com/${s}/${p.id}` }));
+  }
+  if (f.type==='gh') return (await getJSON(`https://boards-api.greenhouse.io/v1/boards/${s}/jobs`)).jobs.filter(p => inVietnam((p.location||{}).name)).map(p => ({ id:p.id, title:p.title, location:p.location.name, posted:isoDay(p.first_published), deadline:isoDay(p.application_deadline), url:p.absolute_url }));
+  if (f.type==='lv') return (await getJSON(`https://api.lever.co/v0/postings/${s}?mode=json`)).filter(p => p.country==='VN' || inVietnam([].concat((p.categories||{}).allLocations || (p.categories||{}).location || '').join(' '))).map(p => ({ id:p.id, title:p.text, location:(p.categories||{}).location, posted:isoDay(p.createdAt), url:p.hostedUrl,
+    description:htmlText(p.description)+'\n'+(p.lists||[]).map(x => x.text+'\n'+htmlText(x.content)).join('\n')+'\n'+htmlText(p.additional) }));
+  return (await getJSON(`https://api.ashbyhq.com/posting-api/job-board/${s}`)).jobs.filter(p => p.isListed!==false && inVietnam([p.location].concat((p.secondaryLocations||[]).map(x => x.location), (((p.address||{}).postalAddress)||{}).addressCountry).join(' '))).map(p => ({ id:p.id, title:p.title, location:p.location, posted:isoDay(p.publishedAt), url:p.jobUrl, description:htmlText(p.descriptionHtml) }));
+}
+/** Splits a post into the requirements part and the rest, by its headings. */
+function splitRequirements(text){
+  const L = String(text||'').split('\n'), head = x => x.length<=80 && !/^•/.test(x), a = L.findIndex(x => head(x) && /requirement|qualification|what (you|we).{0,12}(need|bring|have|look)|who you are|about you|y[eê]u c[aầ]u/i.test(x));
+  if (a<0) return { description:text, requirements:'' };
+  let b = L.findIndex((x,i) => i>a+1 && head(x) && /benefit|we offer|what.{0,10}offer|why (join|us|work)|about (us|the company|the team)|perks|quy[eề]n l[oợ]i|ph[uú]c l[oợ]i|responsibilit|what you.{0,8}do\b/i.test(x)); if (b<0) b = L.length;
+  return { description:L.slice(0,a).concat(L.slice(b)).join('\n').trim(), requirements:L.slice(a+1,b).join('\n').trim() };
+}
+/** The full text of one post, as a lead. */
+async function readPost(f, p, prof){
+  let description = p.description || '', requirements = '', url = p.url;
+  if (f.type==='sr'){
+    const r = await getJSON(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(f.slug)}/postings/${p.id}`), x = (r.jobAd||{}).sections||{}, t = k => htmlText((x[k]||{}).text);
+    description = [t('jobDescription'), t('additionalInformation')].filter(Boolean).join('\n\n'); requirements = t('qualifications'); url = r.postingUrl || url;
+  } else if (f.type==='gh'){
+    const r = await getJSON(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(f.slug)}/jobs/${p.id}`), ta = document.createElement('textarea');
+    ta.innerHTML = r.content||''; description = htmlText(ta.value);
+  }
+  if (!requirements) ({ description, requirements } = splitRequirements(description));
+  const group = jobTypeOf(p.title, prof), location = String(p.location||'').split(',').map(x => x.trim()).filter((x,i,a) => x && a.indexOf(x)===i).join(', ');
+  return normalizeLead({ id:feedPrefix(f)+p.id, source:'Company site', title:p.title, company:f.name, location, experience:experienceLine({ description, requirements }), url, postedDate:p.posted, deadline:p.deadline, description, requirements, group,
+    reason:`The title fits your job type "${group}".`, foundVia:'Company site', researchedAt:D.today(), checkedAt:D.today() });
+}
+const readSkips = tag => { try { const v = JSON.parse(localStorage.getItem(FEED_SKIP_KEY)); return v && v.tag===tag ? v.ids : []; } catch(e){ return []; } };
+/** Fetches, then applies everything in one step against the state as it is at that moment. */
+async function runFeeds(){
+  if (Feed.busy || navigator.onLine===false || !feedsMayRun()) return;
+  const feeds = activeFeeds(), prof = S().research.profile, tag = JSON.stringify([prof, D.today().slice(0,7)]);
+  if (!feeds.length || !prof.types.length) return;
+  Feed.busy = true;
+  try {
+    const lists = await pooled(feeds, 6, readFeed), failed = feeds.filter((f,i) => lists[i].error).map(f => f.name), skips = new Set(readSkips(tag));
+    const known = id => S().leads.some(l => l.id===id) || S().research.hidden.includes(id) || skips.has(id);
+    const fit = [];
+    feeds.forEach((f,i) => { if (!lists[i].error) lists[i].forEach(p => { const id = feedPrefix(f)+p.id; if (p.title && jobTypeOf(p.title, prof) && !known(id) && !whyNot({ title:p.title, location:p.location||'', deadline:p.deadline, experience:'' }, prof)) fit.push({ f, p }); }); });
+    fit.sort((a,b) => (b.p.posted||'').localeCompare(a.p.posted||''));
+    const got = await pooled(fit.slice(0, FEED_MAX_NEW), 6, x => readPost(x.f, x.p, prof));
+    if (!feedsMayRun()) throw new Error('sync changed');
+    let added = 0, unread = 0, changed = slimLeads()>0; const now = nowISO(), today = D.today(), idx = trackerIndex();
+    got.forEach(l => {
+      if (!l || l.error){ unread++; return; }
+      if (known(l.id)) return;
+      if (whyNot(l, prof) || trackedJob(l, idx)){ skips.add(l.id); return; }
+      const dup = findDuplicateLead(l);
+      if (dup && dup.exact){ if (isFeedLead(dup.lead)) skips.add(l.id); else if (mergeLead(dup.lead, l)) changed = true; else skips.add(l.id); return; }
+      if (dup) l.similarTo = dup.lead.id;
+      S().leads.push(l); added++; changed = true;
+    });
+    feeds.forEach((f,i) => {
+      if (lists[i].error || !lists[i].length) return;      // an empty feed may be a fault, so it closes nothing
+      const open = new Set(lists[i].map(p => feedPrefix(f)+p.id));
+      S().leads.forEach(l => {
+        if (!l.id.startsWith(feedPrefix(f)) || l.closed || l.dismissed || l.jobId) return;
+        if (!open.has(l.id)){ l.closed = true; l.updatedAt = now; changed = true; }
+        else if (!l.checkedAt || (Date.parse(today)-Date.parse(l.checkedAt))>=6*864e5){ l.checkedAt = today; l.updatedAt = now; changed = true; }
+      });
+    });
+    S().leads.sort(byId);
+    try { localStorage.setItem(FEED_SKIP_KEY, JSON.stringify({ tag, ids:Array.from(skips).slice(-1500) })); localStorage.setItem(FEED_RUN_KEY, JSON.stringify({ at:Date.now(), added, failed, unread, next:Date.now()+(failed.length || unread ? 2*3600e3 : FEED_EVERY) })); } catch(e){}
+    if (changed) Store.save();
+    renderAll();
+    if (added) toast(`${plural(added,'new job')} found on company sites.`);
+  } catch(e){ console.warn('Company site check stopped:', e); }
+  finally { Feed.busy = false; }
+}
+/** Never adds posts before cloud data has arrived: that could overwrite what another device did with them. */
+function feedsMayRun(){
+  const c = window.CloudSync; if (!c || !c.opts) return true;
+  return c.user ? !!c.merged : c.state==='off' || c.state==='unavailable';
+}
+function autoFeeds(){
+  const last = lastFeedRun();
+  if (S().research.profile.types.length && !Feed.busy && !document.hidden && !Modal.isOpen() && feedsMayRun() && !(last && Date.now()<(last.next || last.at+FEED_EVERY))) runFeeds();
+}
+function startAutoFeeds(){ setTimeout(autoFeeds, 4000); setInterval(autoFeeds, 60000); }
+
+/* =========================================================
    12. INTERVIEW NOTES
    ========================================================= */
 const noteKey = n => n.interviewDate || D.localDateOf(n.createdAt) || '';
@@ -2944,6 +3588,19 @@ async function cvAddFlow(){
    ========================================================= */
 function closeMenu(){ $('#dataMenu').hidden = true; $('#dataMenuBtn').setAttribute('aria-expanded','false'); }
 const Actions = {
+  'rs-open': el => openLead(el.dataset.id),
+  'rs-apply': el => { applyLead(el.dataset.id); },
+  'rs-yes': el => confirmApplied(el.dataset.id),
+  'rs-no': el => patchLead(el.dataset.id, { applyOpenedAt:null }),
+  'rs-dismiss': el => patchLead(el.dataset.id, { dismissed:true, applyOpenedAt:null }, 'Dismissed.', { dismissed:false }),
+  'rs-restore': el => patchLead(el.dataset.id, { dismissed:false }, 'Restored.'),
+  'rs-more': () => { RS.limit += 60; renderResearch(); },
+  'rs-criteria': () => openCriteria(),
+  'rs-type-add': () => { const b = $('.rs-types'); b.insertAdjacentHTML('beforeend', typeRow({ name:'', keywords:'' })); $('input', b.lastElementChild).focus(); },
+  'rs-type-remove': el => { el.closest('.rs-type').remove(); Modal.dirty = true; },
+  'rs-crit-load': () => loadCriteriaFile(),
+  'rs-crit-save': () => { saveCriteria(); },
+  'inbox-submit': () => { submitInbox(); },
   'noop': () => {},
   'add-job': el => swapModal(() => openJobModal(null, el.dataset.status)),
   'open-job': el => swapModal(() => openJobModal(el.dataset.id)),
@@ -3023,6 +3680,9 @@ function bindEvents(){
   $('#sortSelect').addEventListener('change', e => { App.filters.sort = e.target.value; App.filters.dir = DESC_FIRST.has(e.target.value) ? 'desc' : 'asc'; renderTracker(); });
   $('#prioFilter').addEventListener('change', e => { App.filters.priority = e.target.value; renderTracker(); });
   // notes toolbar
+  $('#rsSearch').addEventListener('input', e => { RS.q = e.target.value; RS.limit = 60; renderResearch(); });
+  $('#rsView').addEventListener('change', e => { RS.view = e.target.value; RS.limit = 60; renderResearch(); });
+  $('#rsSource').addEventListener('change', e => { RS.source = e.target.value; RS.limit = 60; renderResearch(); });
   $('#noteSearch').addEventListener('input', e => { App.nf.q = e.target.value; renderNotes(); });
   $('#noteCompany').addEventListener('change', e => { App.nf.company = e.target.value; renderNotes(); });
   $('#noteRound').addEventListener('change', e => { App.nf.round = e.target.value; renderNotes(); });
@@ -3101,8 +3761,12 @@ function splitState(s){
   const out = { version: s.version, settings: s.settings, jobOrder: s.jobs.map(j => j.id), noteOrder: s.notes.map(n => n.id) };
   s.jobs.forEach(j => { out['job_'+j.id] = j; });
   s.notes.forEach(n => { out['note_'+n.id] = n; });
-  (s.leads||[]).forEach(l => { out['lead_'+l.id] = l; });   // from the removed Job Research tab: kept, not shown
-  if (s.research) out.research = s.research;
+  (s.leads||[]).forEach(l => { out['lead_'+l.id] = l; });
+  if (s.research){                                     // criteria and last run are separate parts: one is written by the user, the other by Claude
+    const { lastRun, ...rest } = s.research, { lastRun:_, ...none } = defaultResearch();
+    if (JSON.stringify(rest)!==JSON.stringify(none)) out.research = rest;
+    if (lastRun) out.researchRun = lastRun;
+  }
   s.activity.forEach(a => { const k = 'act_'+String(a.at).slice(0,7); (out[k] = out[k] || []).push(a); });
   if (s.meta !== undefined) out.meta = s.meta;
   return out;
@@ -3116,7 +3780,7 @@ function joinState(p){
   };
   const activity = [];
   Object.keys(p).filter(k => k.startsWith('act_')).sort().forEach(k => { if (Array.isArray(p[k])) activity.push(...p[k]); });
-  const out = { version: p.version != null ? p.version : SCHEMA_VERSION, jobs: pick('job_', p.jobOrder), notes: pick('note_', p.noteOrder), leads: pick('lead_', null), research: p.research || null, activity, settings: p.settings || defaultSettings() };
+  const out = { version: p.version != null ? p.version : SCHEMA_VERSION, jobs: pick('job_', p.jobOrder), notes: pick('note_', p.noteOrder), leads: pick('lead_', null), research: normalizeResearch(Object.assign({}, p.research || {}, { lastRun: p.researchRun || null })), activity, settings: p.settings || defaultSettings() };
   if (p.meta !== undefined) out.meta = p.meta;
   return out;
 }
@@ -3141,6 +3805,7 @@ function initCloudSync(){
       describe: s => `${plural((s.jobs||[]).length,'job')}, ${plural((s.notes||[]).length,'interview note')}`,
       split: splitState,
       join: joinState,
+      cloudOnly: inboxOn,
       mount: '#syncSlot'
     });
   } catch(e){ console.warn('Cloud sync could not start', e); }
@@ -3162,6 +3827,8 @@ function init(){
   if (moved.length) notifyMoved(moved);
   CVFolder.init().then(updateCvUI).catch(() => {});
   initCloudSync();
+  startInbox();
+  startAutoFeeds();
   if (missing.length) toast(`${plural(missing.length,'Applied job')} ${missing.length===1 ? 'has' : 'have'} no valid application date, so the 14-day rule skipped ${missing.length===1 ? 'it' : 'them'}. Please add the date.`, 'warn', { duration:8000, action:{ label:'Fix', fn:() => openJobModal(missing[0].id) } });
 }
 // debug/test hook (read-only helpers)
