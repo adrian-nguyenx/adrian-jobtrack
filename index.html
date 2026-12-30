@@ -211,7 +211,9 @@ button.kpi:hover{box-shadow:var(--shadow-hover)}
 .kpi .val{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .hint{font-size:12px;color:var(--muted)}
 .kpi.alert .val{color:var(--warn)}
-.status-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.status-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.status-grid:where(:has(.st-saved)){grid-template-columns:repeat(8,minmax(0,1fr))}
+.st-saved{--c:var(--s-saved);--cb:var(--s-saved-bg)}
 .status-card{padding:12px 14px;cursor:pointer;text-align:left;border-top:3px solid var(--c);background:var(--surface);border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .15s}
 .status-card:hover{box-shadow:var(--shadow-hover)}
 .status-card .s-name{font-size:12px;font-weight:650;color:var(--c);display:flex;align-items:center;gap:6px;white-space:nowrap}
@@ -460,53 +462,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
 .qitem .q-src button{font-size:11.5px}
 .pre{white-space:pre-wrap}
 
-/* ================= Job Research ================= */
-.st-saved{--c:var(--s-saved);--cb:var(--s-saved-bg)}
-.search-panel{margin-bottom:14px}
-.search-row{display:flex;gap:8px;flex-wrap:wrap}
-.search-row .input{flex:1 1 220px;width:auto;min-width:0}
-.search-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.search-links .btn{text-decoration:none}
-#savedSearches:not(:empty){margin-top:10px}
-.search-chip{--c:var(--primary);cursor:default;padding:0 4px 0 0;gap:0}
-.search-chip button{border:0;background:none;cursor:pointer;padding:4px 4px 4px 10px;font-weight:600}
-.search-chip button+button{padding:4px 6px;color:var(--muted)}
-.np{color:var(--muted);font-weight:500;font-style:italic}
-.tag-open{background:var(--ok-soft);color:var(--ok)}
-.lead-score{flex-shrink:0;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--surface-3);color:var(--muted);white-space:nowrap}
-.lead-score.hi{background:var(--ok-soft);color:var(--ok)}
-.lead-score.mid{background:var(--warn-soft);color:var(--warn)}
-.lead-score.out{background:var(--danger-soft);color:var(--danger)}
-.lead-kv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:3px 10px;margin:0;font-size:12.5px}
-.lead-kv dt{color:var(--muted)}
-.lead-kv dd{margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lead-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;cursor:default}
-.lead-actions .btn{text-decoration:none}
-.lead-text{font-size:13px;line-height:1.55;overflow-wrap:anywhere;max-height:360px;overflow-y:auto;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:12px}
-.kv dd{overflow-wrap:anywhere;min-width:0}
-.crit-list{display:flex;flex-direction:column;gap:10px}
-.crit-grid{display:flex;gap:8px;align-items:center}
-.crit-grid select.input,.crit-grid2 select.input{width:auto;flex:0 1 190px;min-width:0}
-.crit-grid select[data-c="currency"]{flex:0 0 82px}
-.crit-grid input.input{flex:1 1 200px;width:auto;min-width:0}
-.crit-grid2{display:flex;gap:8px;flex-wrap:wrap}
-.crit-err{color:var(--danger)}
-.crit-err:empty{display:none}
-.crit-res{display:flex;gap:8px;font-size:12.5px;padding:5px 0;border-top:1px solid var(--border)}
-.crit-res:first-child{border-top:0}
-.crit-res b{flex:0 0 72px;color:var(--muted)}
-.crit-res.ok b{color:var(--ok)}
-.crit-res.bad b{color:var(--danger)}
-@media (max-width:640px){ .crit-grid{flex-wrap:wrap} .crit-grid input.input{flex-basis:100%;order:3} }
-
-
-.feed-panel{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
-.feed-text{flex:1 1 320px;min-width:0}
-.feed-text p{margin-top:4px}
-.feed-btns{display:flex;gap:8px;flex-wrap:wrap}
-.feed-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 12px}
-.feed-item{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:13px;min-width:0}
-.feed-item span{overflow-wrap:anywhere}
 /* ================= Toasts ================= */
 .toasts{position:fixed;right:16px;bottom:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(400px,calc(100vw - 32px))}
 .toast{background:var(--surface);color:var(--text);border:1px solid var(--border);padding:10px 12px 10px 14px;border-radius:9px;box-shadow:var(--shadow-lg);font-size:13px;display:flex;gap:10px;align-items:flex-start;animation:pop .2s ease-out;border-left:4px solid var(--primary)}
@@ -571,7 +526,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
     <nav class="tabs" role="tablist" aria-label="Main sections">
       <button class="tab active" role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
       <button class="tab" role="tab" data-tab="tracker" aria-selected="false">Job Tracker <span class="tab-count" id="tabCountJobs">0</span></button>
-      <button class="tab" role="tab" data-tab="research" aria-selected="false">Job Research <span class="tab-count" id="tabCountLeads">0</span></button>
       <button class="tab" role="tab" data-tab="notes" aria-selected="false">Interview Notes <span class="tab-count" id="tabCountNotes">0</span></button>
     </nav>
     <div class="appbar-actions">
@@ -651,58 +605,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
       <div class="chips" id="statusChips" aria-label="Filter by status"></div>
     </div>
     <div id="trackerBody"></div>
-  </section>
-
-  <!-- ============ JOB RESEARCH ============ -->
-  <section id="tab-research" class="tab-panel" role="tabpanel" hidden>
-    <div class="page-head">
-      <div>
-        <h1>Job Research</h1>
-        <p id="researchSummary"></p>
-      </div>
-      <div class="head-actions">
-        <button type="button" class="btn" data-action="lead-criteria">Matching criteria <span class="tab-count" id="critCount">0</span></button>
-        <button type="button" class="btn btn-primary" data-action="lead-add">+ Add lead</button>
-      </div>
-    </div>
-    <div class="panel search-panel">
-      <div class="panel-head"><h2>Search job sites</h2><span class="sub">Opens each site's own search in a new tab. Copy a post you like, then use “Add lead”.</span></div>
-      <div class="search-row">
-        <input id="srKeyword" class="input" type="text" maxlength="120" placeholder="Job title or keyword" aria-label="Job title or keyword" autocomplete="off">
-        <input id="srLocation" class="input" type="text" maxlength="80" placeholder="Location (optional)" title="Used by LinkedIn, Indeed and company sites" aria-label="Location, used by LinkedIn, Indeed and company sites" autocomplete="off">
-        <button type="button" class="btn" id="saveSearchBtn" data-action="search-save">Save search</button>
-      </div>
-      <div class="search-links" id="searchLinks"></div>
-      <div class="chips" id="savedSearches" aria-label="Saved searches"></div>
-      <div class="feed-panel">
-        <div class="feed-text"><h3>Company career sites <span class="tag tag-open">Automatic</span></h3><p class="small muted" id="feedStatus" role="status"></p></div>
-        <div class="feed-btns"><button type="button" class="btn" data-action="feeds-open">Companies <span class="tab-count" id="feedCount">0</span></button><button type="button" class="btn btn-primary" id="feedRunBtn" data-action="feeds-run">Find jobs now</button></div>
-      </div>
-    </div>
-    <div class="toolbar card">
-      <div class="search">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="leadSearch" class="input" type="search" placeholder="Search your leads…" aria-label="Search leads" autocomplete="off">
-      </div>
-      <select id="leadView" class="input" aria-label="Show leads"></select>
-      <select id="leadSource" class="input" aria-label="Filter by source"></select>
-      <select id="leadAvail" class="input" aria-label="Filter by availability">
-        <option value="">Any availability</option>
-        <option value="live">Hide closed and expired</option>
-        <option value="open">Open</option>
-        <option value="unverified">Unverified</option>
-        <option value="expired">Expired</option>
-        <option value="closed">Closed</option>
-      </select>
-      <select id="leadSort" class="input" aria-label="Sort leads">
-        <option value="score">Sort: Best match</option>
-        <option value="newest">Sort: Recently added</option>
-        <option value="deadline">Sort: Deadline</option>
-        <option value="posted">Sort: Posted date</option>
-      </select>
-      <button type="button" class="btn btn-ghost" id="clearLeadFiltersBtn" data-action="lead-clear-filters">Clear filters</button>
-    </div>
-    <div id="leadBody"></div>
   </section>
 
   <!-- ============ INTERVIEW NOTES ============ -->
@@ -1269,7 +1171,14 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
 const APP_NAME = 'Adrian Jobtrack';
 const STORAGE_KEY = 'adrianJobtrack.v1';
 const SCHEMA_VERSION = 1;
-const STATUSES = ['Saved','Applied','Interview','Offer','Hired','Rejected','Declined','No Response'];
+const STATUSES = ['Applied','Interview','Offer','Hired','Rejected','Declined','No Response'];
+/* 'Saved' came with the removed Job Research tab. Jobs that still have it are kept, and it is offered only while such a job exists. */
+const isStatus = s => s==='Saved' || STATUSES.includes(s);
+function syncSavedStatus(){
+  const need = S().jobs.some(j => j.status==='Saved'), has = STATUSES[0]==='Saved';
+  if (need && !has) STATUSES.unshift('Saved');
+  else if (!need && has){ STATUSES.shift(); App.filters.statuses.delete('Saved'); }
+}
 const TERMINAL = new Set(['Hired','Rejected','Declined']);
 const PRIORITIES = ['High','Medium','Low'];
 const DEFAULT_PRIORITY = 'Medium';
@@ -1402,7 +1311,7 @@ const ICON = (() => {
    ========================================================= */
 function defaultSettings(){ return { theme:'system', trackerView:'kanban', notesView:'cards', customCategories:[] }; }
 function emptyState(){
-  return { version:SCHEMA_VERSION, jobs:[], notes:[], leads:[], research:defaultResearch(), activity:[], settings:defaultSettings(), meta:{ createdAt:nowISO(), savedAt:null } };
+  return { version:SCHEMA_VERSION, jobs:[], notes:[], leads:[], research:null, activity:[], settings:defaultSettings(), meta:{ createdAt:nowISO(), savedAt:null } };
 }
 const S = () => Store.state;
 
@@ -1501,19 +1410,19 @@ function normalizeJob(j){
   const company = nStr(j.company).trim(), title = nStr(j.title).trim();
   if (!company) errs.push('has no company name');
   if (!title) errs.push('has no job title');
-  if (!STATUSES.includes(j.status)) errs.push(`has invalid status "${j.status}"`);
+  if (!isStatus(j.status)) errs.push(`has invalid status "${j.status}"`);
   let currency = j.currency ? String(j.currency).toUpperCase() : 'VND';
   if (!CURRENCIES.includes(currency)){ warns.push(`unsupported currency "${j.currency}"`); currency = 'VND'; }
   const createdAt = nTs(j.createdAt, nowISO());
   const updatedAt = nTs(j.updatedAt, createdAt);
-  let history = Array.isArray(j.history) ? j.history.filter(h => h && STATUSES.includes(h.to)).map(h => ({
-    from: STATUSES.includes(h.from) ? h.from : null,
+  let history = Array.isArray(j.history) ? j.history.filter(h => h && isStatus(h.to)).map(h => ({
+    from: isStatus(h.from) ? h.from : null,
     to: h.to,
     at: nTs(h.at, createdAt),
     source: ['create','user','auto','import'].includes(h.source) ? h.source : 'user',
     reason: nStr(h.reason)
   })) : [];
-  if (!history.length && STATUSES.includes(j.status)) history = [{from:null, to:j.status, at:createdAt, source:'import', reason:'Status at import (no history available)'}];
+  if (!history.length && isStatus(j.status)) history = [{from:null, to:j.status, at:createdAt, source:'import', reason:'Status at import (no history available)'}];
   let min = nNum(j.salaryMin,'Salary min',warns), max = nNum(j.salaryMax,'Salary max',warns);
   if (min!=null && max!=null && min>max){ const t=min; min=max; max=t; }
   const job = {
@@ -1601,7 +1510,7 @@ function validateData(raw){
     customCategories: Array.isArray(s.customCategories) ? s.customCategories.map(nStr).map(x=>x.trim()).filter(Boolean) : []
   };
   const meta = { createdAt: nTs(data.meta && data.meta.createdAt, nowISO()), savedAt: nTs(data.meta && data.meta.savedAt, null) };
-  return { fatal:false, errors, warnings, state:{ version:SCHEMA_VERSION, jobs, notes, leads:normalizeLeads(data.leads), research:normalizeResearch(data.research), activity, settings, meta } };
+  return { fatal:false, errors, warnings, state:{ version:SCHEMA_VERSION, jobs, notes, leads:(Array.isArray(data.leads) ? data.leads : []).filter(l => l && typeof l.id==='string' && l.id).sort((a,b) => a.id<b.id ? -1 : a.id>b.id ? 1 : 0), research:data.research && typeof data.research==='object' ? data.research : null, activity, settings, meta } };
 }
 
 /* =========================================================
@@ -1666,7 +1575,7 @@ function logActivity(type, job, message, at, noteId){
 }
 function setStatus(job, next, source, reason){
   const from = job.status;
-  if (from === next || !STATUSES.includes(next)) return false;
+  if (from === next || !isStatus(next)) return false;
   const at = nowISO();
   job.history.push({ from, to:next, at, source, reason: reason || (source==='auto' ? 'Automatic rule' : 'Changed manually') });
   job.status = next;
@@ -1740,399 +1649,6 @@ function runAutoStatus(){
     }
   });
   return { moved, missing };
-}
-
-/* =========================================================
-   5b. JOB RESEARCH — leads, text reading, duplicates, matching
-   A "lead" is a job post collected from another site. It lives in
-   state.leads until it is saved to the tracker, where it becomes a
-   normal job with status Saved (lead.jobId links the two).
-   Anything a post does not say stays empty and is shown as
-   "Not provided"; nothing is filled in by guesswork without a hint.
-   ========================================================= */
-const LEAD_SOURCES = ['LinkedIn Jobs','LinkedIn Post','VietnamWorks','Indeed','TopCV','CareerViet','Company site','Other'];
-const LEAD_REQ_MAX = 10000;
-const LEAD_TEXT_FIELDS = { title:200, company:160, location:200, salaryText:160, experience:160, contactInfo:120 };
-const CRIT_FIELDS = { any:'Anywhere in the post', title:'Job title', company:'Company', location:'Location', text:'Description / requirements', source:'Source', salary:'Salary', experience:'Experience' };
-const CRIT_ROLES = { score:'Counts towards the score', must:'Must have', exclude:'Exclude if found' };
-const CRIT_WEIGHTS = { 1:'Low weight', 2:'Medium weight', 3:'High weight' };
-function defaultResearch(){ return { criteria:[], searches:[], feeds:[], feedsOff:[], feedsAuto:true, hidden:[] }; }
-const findLead = id => S().leads.find(l => l.id===id) || null;
-const leadJob = l => l.jobId ? findJob(l.jobId) : null;
-const leadForJob = id => S().leads.find(l => l.jobId===id) || null;
-
-/** Lower case, no Vietnamese accents. Same length as the (NFC) input, so positions still match. */
-function plain(s){ return String(s==null?'':s).normalize('NFC').split('').map(c => c==='đ'||c==='Đ' ? 'd' : (c.normalize('NFD')[0] || c).toLowerCase()[0]).join(''); }
-/** Words only, with common spellings of Vietnamese cities unified. Padded with spaces for whole-word search. */
-function words(s){
-  let t = ' '+plain(s).replace(/[^a-z0-9+#]+/g,' ').trim()+' ';
-  t = t.replace(/ (?:thanh pho |tp )?(?:ho chi minh|hcmc|tphcm|hcm|sai gon|saigon)(?: city)? /g,' ho chi minh ').replace(/ hanoi /g,' ha noi ').replace(/ danang /g,' da nang ');
-  return t;
-}
-const hasWords = (hay, needle) => { const n = words(needle); return n.trim() ? hay.includes(n) : false; };
-const splitKeywords = v => String(v||'').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
-
-/* ---------- validation ---------- */
-function httpUrl(v){ const s = nStr(v).trim(); return /^https?:\/\/[^\s]+$/i.test(s) ? s.slice(0,2000) : ''; }
-function normalizeLead(l){
-  if (!l || typeof l!=='object' || Array.isArray(l) || typeof l.id!=='string' || !l.id.trim()) return null;
-  const w = [], out = { id:l.id.trim(), source: LEAD_SOURCES.includes(l.source) ? l.source : 'Other' };
-  Object.keys(LEAD_TEXT_FIELDS).forEach(k => { out[k] = nStr(l[k]).trim().slice(0, LEAD_TEXT_FIELDS[k]); });
-  out.url = httpUrl(l.url);
-  out.altLinks = Array.isArray(l.altLinks) ? l.altLinks.filter(a => a && httpUrl(a.url)).map(a => ({ source: LEAD_SOURCES.includes(a.source) ? a.source : 'Other', url:httpUrl(a.url) })) : [];
-  let mn = nNum(l.salaryMin,'',w), mx = nNum(l.salaryMax,'',w);
-  if (mn!=null && mx!=null && mn>mx){ const t = mn; mn = mx; mx = t; }
-  out.salaryMin = mn; out.salaryMax = mx;
-  out.currency = CURRENCIES.includes(l.currency) ? l.currency : 'VND';
-  out.salaryPeriod = l.salaryPeriod==='Annual' ? 'Annual' : 'Monthly';
-  out.postedDate = nDate(l.postedDate,'',w); out.postedApprox = !!l.postedApprox && !!out.postedDate;
-  out.deadline = nDate(l.deadline,'',w);
-  out.description = nStr(l.description).slice(0, JD_MAX);
-  out.requirements = nStr(l.requirements).slice(0, LEAD_REQ_MAX);
-  out.dismissed = !!l.dismissed;
-  out.closed = !!l.closed;
-  out.checkedAt = nDate(l.checkedAt,'',w);           // day the user last confirmed the post on its own site
-  out.jobId = typeof l.jobId==='string' && l.jobId ? l.jobId : null;
-  out.createdAt = nTs(l.createdAt, nowISO()); out.updatedAt = nTs(l.updatedAt, out.createdAt);
-  return out;
-}
-function normalizeResearch(r){
-  const out = defaultResearch(); r = r && typeof r==='object' ? r : {};
-  (Array.isArray(r.criteria) ? r.criteria : []).forEach(c => {
-    if (!c || !CRIT_FIELDS[c.field]) return;
-    const num = c.field==='salary' || c.field==='experience';
-    const value = num ? Number(c.value) : nStr(c.value).trim().slice(0,500);
-    if (num ? !(isFinite(value) && value>=0) : !splitKeywords(value).length) return;
-    const o = { id: nStr(c.id) || uid('crit'), field:c.field, mode: !num && c.mode==='all' ? 'all' : 'any', value, role: CRIT_ROLES[c.role] && !(num && c.role==='exclude') ? c.role : 'score', weight: [1,2,3].includes(Number(c.weight)) ? Number(c.weight) : 2 };
-    if (c.field==='salary'){ o.currency = CURRENCIES.includes(c.currency) ? c.currency : 'VND'; }
-    out.criteria.push(o);
-  });
-  (Array.isArray(r.searches) ? r.searches : []).forEach(s => {
-    const keyword = nStr(s && s.keyword).trim().slice(0,120); if (!keyword) return;
-    out.searches.push({ id: nStr(s.id) || uid('search'), keyword, location:nStr(s.location).trim().slice(0,80) });
-  });
-  const strs = v => Array.from(new Set((Array.isArray(v) ? v : []).filter(x => typeof x==='string' && x && x.length<=200)));
-  (Array.isArray(r.feeds) ? r.feeds : []).forEach(f => { if (f && ['sr','gh','lv','as'].includes(f.type) && /^[\w.\- ]{1,80}$/.test(nStr(f.slug)) && !out.feeds.some(x => x.type===f.type && x.slug===f.slug)) out.feeds.push({ type:f.type, slug:f.slug, name:nStr(f.name).trim().slice(0,80) || f.slug }); });
-  out.feedsOff = strs(r.feedsOff); out.feedsAuto = r.feedsAuto!==false; out.hidden = strs(r.hidden).slice(-2000);
-  return out;
-}
-const byId = (a,b) => a.id<b.id ? -1 : a.id>b.id ? 1 : 0;   // stable order, identical on every device
-function normalizeLeads(list){
-  const seen = new Set();
-  return (Array.isArray(list) ? list : []).map(normalizeLead).filter(l => l && !seen.has(l.id) && seen.add(l.id)).sort(byId);
-}
-
-/* ---------- links ---------- */
-/** Turns search-page links into the direct link of the selected job. */
-function cleanLeadUrl(v){
-  const r = normalizeUrl(v || ''); if (!r.ok || !r.v) return r;
-  const u = new URL(r.v), h = u.hostname.replace(/^www\./,'');
-  if (/(^|\.)linkedin\.com$/.test(h)){
-    const id = u.searchParams.get('currentJobId');
-    if (id && /^\d+$/.test(id)) return { ok:true, v:'https://www.linkedin.com/jobs/view/'+id+'/' };
-  }
-  if (/(^|\.)indeed\.com$/.test(h)){
-    const jk = u.searchParams.get('vjk') || u.searchParams.get('jk');
-    if (jk && /^[a-z0-9]+$/i.test(jk)) return { ok:true, v:`https://${h==='indeed.com' ? 'www.indeed.com' : h}/viewjob?jk=${jk}` };
-  }
-  Array.from(u.searchParams.keys()).forEach(k => { if (/^(utm_.*|trk.*|refid|trackingid|ref_source|fbclid|gclid|mc_[ce]id)$/i.test(k)) u.searchParams.delete(k); });
-  return { ok:true, v:u.href };
-}
-function sourceOfUrl(v){
-  let u; try { u = new URL(v); } catch(e){ return 'Other'; }
-  const h = u.hostname.toLowerCase(), is = d => h===d || h.endsWith('.'+d);
-  if (is('linkedin.com')) return /^\/(feed|posts|pulse)\b/.test(u.pathname) ? 'LinkedIn Post' : 'LinkedIn Jobs';
-  if (is('vietnamworks.com')) return 'VietnamWorks';
-  if (is('indeed.com')) return 'Indeed';
-  if (is('topcv.vn')) return 'TopCV';
-  if (is('careerviet.vn')) return 'CareerViet';
-  if (is('smartrecruiters.com') || is('greenhouse.io') || is('lever.co') || is('ashbyhq.com')) return 'Company site';
-  return 'Other';
-}
-/** Identity of a post: the site's own job number when the link has one, else the link without tracking parts. */
-function urlKey(v){
-  if (!v) return '';
-  const r = cleanLeadUrl(v); if (!r.ok || !r.v) return '';
-  const u = new URL(r.v), p = u.pathname, src = sourceOfUrl(r.v);
-  let m = null;
-  if (src==='LinkedIn Jobs') m = /\/jobs\/view\/(?:[^/]*?-)?(\d{6,})\/?$/.exec(p);
-  else if (src==='LinkedIn Post') m = /(?:activity|share|ugcPost)[-:](\d{10,})/i.exec(decodeURIComponent(p));
-  else if (src==='Indeed') m = [0, u.searchParams.get('jk')];
-  else if (src==='VietnamWorks') m = /-(\d+)-jv\b/.exec(p);
-  else if (src==='TopCV') m = /(?:\/|-j)(\d+)\.html$/.exec(p);
-  else if (src==='CareerViet') m = /\.([0-9A-F]{6,})\.html$/i.exec(p);
-  if (m && m[1]) return src+':'+m[1].toLowerCase();
-  const q = Array.from(u.searchParams.entries()).sort().map(e => e.join('=')).join('&');
-  return u.hostname.replace(/^(www|m)\./,'')+p.replace(/\/+$/,'').toLowerCase()+(q ? '?'+q : '');
-}
-
-/* ---------- reading pasted text ---------- */
-function readSalary(raw){
-  const s = plain(raw), none = { min:null, max:null, currency:null, period:'Monthly' };
-  const cur = /usd|us\$|\$|do la/.test(s) && !/s\$|sgd/.test(s.replace(/us\$/g,'')) ? 'USD' : /sgd|s\$/.test(s) ? 'SGD' : /eur|€/.test(s) ? 'EUR' : /trieu|vnd|₫|dong\b|\btr\b|\dtr\b|\dd\b|\d d\b|million|\bmil\b|\dm\b/.test(s) ? 'VND' : null;
-  if (!cur || /\b(gio|hour|hourly|ngay|day|daily|week|tuan)\b/.test(s)) return none;
-  const UNIT = { trieu:1e6, tr:1e6, million:1e6, mil:1e6, m:1e6, k:1e3, nghin:1e3, ngan:1e3, ty:1e9 };
-  const nums = []; const re = /(\d[\d.,]*)\s*(trieu|tr|million|mil|m|k|nghin|ngan|ty)?(?![a-z0-9])|(\d[\d.,]*)(?=\s*[a-z₫$€])/g; let m;
-  while ((m = re.exec(s)) && nums.length<2){
-    const t = (m[1] || m[3]).replace(/[.,]+$/,'');
-    const n = /^\d{1,3}([.,]\d{3})+$/.test(t) ? Number(t.replace(/[.,]/g,'')) : Number(t.replace(',','.'));
-    if (isFinite(n)) nums.push({ n, u: m[2] ? UNIT[m[2]] : 0 });
-  }
-  if (!nums.length) return none;
-  if (nums[1] && !nums[0].u && nums[1].u && nums[0].n<1e4) nums[0].u = nums[1].u;
-  const v = nums.map(x => Math.round(x.n*(x.u||1)*100)/100);
-  if (cur==='VND' && v.some(x => x<1e5)) return none;               // unit unclear: keep only the original wording
-  const period = /\b(year|yearly|annum|annual|annually|yr|nam)\b/.test(s) ? 'Annual' : 'Monthly';
-  let min = v[0], max = v.length>1 ? v[1] : v[0];
-  if (v.length===1){
-    if (/\b(up to|upto|toi|den|duoi|under|max|maximum|toi da)\b/.test(s)) min = null;
-    else if (/\b(from|tu|tren|above|over|min|minimum|toi thieu)\b|>|\+/.test(s)) max = null;
-  }
-  if (min!=null && max!=null && min>max) [min, max] = [max, min];
-  return { min, max, currency:cur, period };
-}
-/** Minimum years asked for, or null when the text does not say. */
-function readYears(raw){
-  const s = plain(raw); if (!s.trim()) return null;
-  if (/khong (yeu cau|can)|chua co kinh nghiem|no experience|not required|entry level/.test(s)) return 0;
-  const m = /(\d+(?:[.,]\d+)?)\s*(?:\+|(?:-|–|—|den|to|~)\s*\d+(?:[.,]\d+)?)?\s*\+?\s*(nam|years?|yrs?|thang|months?)\b/.exec(s);
-  if (!m) return null;
-  if (/(duoi|less than|under|up to)\s*$/.test(s.slice(0, m.index))) return 0;
-  const n = Number(m[1].replace(',','.'));
-  return /^(thang|month)/.test(m[2]) ? Math.round(n/12*10)/10 : n;
-}
-const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-/** Reads a date written in a post. Numeric dates are day/month/year, as on Vietnamese sites. */
-function readDate(raw){
-  const s = plain(raw), t = D.today(); let m;
-  const mk = (y,mo,d) => { const iso = `${y}-${D.pad(mo)}-${D.pad(d)}`; return D.valid(iso) ? { date:iso, approx:false } : null; };
-  if ((m = /\b(\d{4})-(\d{1,2})-(\d{1,2})\b/.exec(s))) return mk(m[1], m[2], m[3]);
-  if ((m = /\b(\d{1,2})\s*[\/.\-]\s*(\d{1,2})\s*[\/.\-]\s*(\d{4})\b/.exec(s))) return mk(m[3], m[2], m[1]);
-  if ((m = /\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(\d{4})\b/.exec(s))) return mk(m[3], MONTHS.indexOf(m[2])+1, m[1]);
-  if ((m = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/.exec(s))) return mk(m[3], MONTHS.indexOf(m[1])+1, m[2]);
-  if ((m = /\b(\d{1,2}) thang (\d{1,2})(?:,| nam)? (\d{4})\b/.exec(s))) return mk(m[3], m[2], m[1]);
-  if ((m = /(?:con|trong|in)\s+(\d{1,3})\s+(?:ngay|days?)|(\d{1,3})\s+(?:days? left|ngay nua)/.exec(s))) return { date:D.addDays(t, +(m[1]||m[2])), approx:true };
-  if ((m = /(\d{1,3})\+?\s*(phut|minutes?|mins?|gio|hours?|ngay|days?|tuan|weeks?|thang|months?)\s+(?:truoc|ago)/.exec(s))){
-    const u = m[2], k = /^(phut|min|gio|hour)/.test(u) ? 0 : /^(ngay|day)/.test(u) ? 1 : /^(tuan|week)/.test(u) ? 7 : 30;
-    return { date:D.addDays(t, -m[1]*k), approx:true };
-  }
-  if (/\b(hom nay|today|just now|vua xong)\b/.test(s)) return { date:t, approx:true };
-  if (/\b(hom qua|yesterday)\b/.test(s)) return { date:D.addDays(t,-1), approx:true };
-  return null;
-}
-const LEAD_LABELS = {
-  title:'vi tri tuyen dung|vi tri ung tuyen|chuc danh|ten cong viec|job title|position|vi tri',
-  company:'ten cong ty|cong ty tuyen dung|nha tuyen dung|company name|company|employer|cong ty',
-  location:'dia diem lam viec|dia diem|noi lam viec|khu vuc|job location|work location|working location|location',
-  salary:'muc luong|luong|thu nhap|salary range|salary|compensation',
-  experience:'so nam kinh nghiem toi thieu|minimum years of experience|so nam kinh nghiem|nam kinh nghiem|kinh nghiem lam viec|kinh nghiem|years of experience|year of experience|experience level|experience',
-  deadline:'han nop ho so|han chot nop ho so|han nop|han ung tuyen|han chot|ngay het han|het han nop|application deadline|deadline to apply|deadline|closing date|apply before|expires on|expiry date|expires|het han',
-  posted:'ngay dang tuyen|ngay dang|ngay cap nhat|cap nhat|date posted|posted date|posted on|posted|dang'
-};
-const RX_DESC = /^(?:chi tiet |i+\.? ?|\d+[.)] ?)?(mo ta cong viec|mo ta|nhiem vu(?: chinh)?|trach nhiem(?: cong viec)?|job descriptions?|(?:key |main |job )?responsibilities|duties|what you(?:'|’)?(?:ll| will) (?:do|be doing)|about the (?:job|role|position)|the job|role overview)\s*[:：]?$/;
-const RX_REQ = /^(?:i+\.? ?|\d+[.)] ?)?(yeu cau(?: cong viec| ung vien| tuyen dung)?|(?:job |key |minimum )?requirements?|(?:minimum |preferred |basic )?qualifications?|your skills and experience|skills(?: and|,|&| &) .*experience|skills required|what (?:you(?:'|’)?ll need|we(?:'|’)?re looking for|you need|you bring)|who you are)\s*[:：]?$/;
-const RX_END = /^(?:i+\.? ?|\d+[.)] ?)?((?:cac )?quyen loi.*|(?:cac )?phuc loi.*|che do.*|(?:perks|benefits)(?: .{0,25})?|why you(?:'|’)?ll love.*|what we offer|dia diem lam viec|cach thuc ung tuyen|thoi gian lam viec|thong tin (?:chung|khac|cong ty)|about (?:us|the company|our company)|how to apply|viec lam (?:lien quan|tuong tu)|similar jobs|job information)\s*[:：]?$/;
-const RX_BENEFIT = /^(?:cac )?(?:quyen loi|phuc loi|che do|perks|benefits|why you|what we offer)/;
-/** Page furniture that follows a post when the whole page was copied. */
-const RX_STOP = /^(thong tin (?:viec lam|khac|cong ty|chung)|dia diem lam viec|tu khoa|nhan dien mot so.*|viec lam (?:cung cong ty|tuong tu|lien quan|khac).*|bao cao tin.*|tong quan cong ty|gioi thieu cong ty|nguoi lien he|cach thuc ung tuyen|gui toi viec tuong tu|job information|(?:similar|related|more) jobs.*|about the company|report this job.*|people also viewed.*|set alert.*)\s*[:：]?$/;
-const RX_NEGO = /^(luong ?)?(thuong luong|thoa thuan|canh tranh|negotiable|competitive)$/;
-const RX_JUNK = /^(xem (?:them|day du|chi tiet).*|show (?:more|less).*|see (?:more|less).*|muc do phu hop va xep hang.*)$/;
-const RX_NOISE = /^(share|save|saved|apply|apply now|easy apply|ung tuyen.*|nop (?:ho so|don).*|luu(?: tin| viec lam| cong viec nay)?|urgent|gap|chia se|follow|following|theo doi|logo.*|.* logo|show (?:more|all|less).*|xem them.*|skip to.*|home|trang chu|tim viec lam|message|nhan tin|promoted.*|actively .*|full[- ]?time|part[- ]?time|toan thoi gian|hybrid|remote|on-?site|more options|options|new|hot|moi|https?:.*|\d+|[^a-z0-9]*)$/;
-const RX_COMPANY = /^(cong ty|ctcp|cty|tap doan|ngan hang|tong cong ty|lien hiep|hop tac xa|benh vien|truong dai hoc|vien nghien cuu)\b|\b(tnhh|jsc|ltd|corp|corporation|group|company|inc|bank|llc|holdings|joint stock)\b/;
-const RX_CITY = /\b(ho chi minh|hcmc?|tphcm|sai ?gon|ha ?noi|da ?nang|binh duong|dong nai|hai phong|can tho|bac ninh|long an|hung yen|ba ria|vung tau|khanh hoa|nha trang|quang ninh|hai duong|hue|an giang|bac giang|bac lieu|ben tre|binh dinh|binh phuoc|binh thuan|ca mau|dak lak|dong thap|gia lai|ha nam|ha tinh|hau giang|hoa binh|kien giang|kon tum|lam dong|lang son|lao cai|nam dinh|nghe an|ninh binh|ninh thuan|phu tho|phu yen|quang binh|quang nam|quang ngai|quang tri|soc trang|son la|tay ninh|thai binh|thai nguyen|thanh hoa|tien giang|tra vinh|vinh long|vinh phuc|yen bai|vietnam|viet nam|remote)\b/;
-/** Reads a pasted job post. Returns values plus how each was found: label | guess | calculated. */
-function readLeadText(text, url){
-  const lines = String(text||'').normalize('NFC').split(/\r?\n/).map(x => x.replace(/[\u00a0\u200b\t]+/g,' ').trim()).filter(Boolean);
-  const P = lines.map(plain), v = {}, how = {};
-  const set = (k, val, h) => { if (v[k]==null && val!=null && val!==''){ v[k] = val; how[k] = h; } };
-  // link and source
-  const links = (String(text||'').match(/https?:\/\/[^\s<>"')\]]+/g) || []).map(x => x.replace(/[.,;]+$/,''));
-  if (url) set('url', url, 'given');
-  else { const best = links.find(x => sourceOfUrl(x)!=='Other') || (links.length===1 ? links[0] : ''); const r = cleanLeadUrl(best); if (r.ok && r.v) set('url', r.v, 'guess'); }
-  if (v.url && sourceOfUrl(v.url)!=='Other') set('source', sourceOfUrl(v.url), 'label');
-  // "Label: value", "Label value" or a label with its value on the next line
-  const raw = {};
-  Object.keys(LEAD_LABELS).forEach(k => {
-    const re = new RegExp('^[^a-z0-9]*('+LEAD_LABELS[k]+')(?![a-z])\\s*([:：\\-–]?)\\s*');
-    const ok = { salary: x => /\d|thoa thuan|thuong luong|negotiable|competitive|canh tranh|love it/.test(plain(x)), experience: x => readYears(x)!=null || /^\d{1,2}$/.test(x), deadline: x => !!readDate(x), posted: x => !!readDate(x) }[k];
-    for (let i=0; i<lines.length && raw[k]==null; i++){
-      const m = re.exec(P[i]); if (!m) continue;
-      const rest = lines[i].slice(m[0].length).trim();
-      if (rest){ if (rest.length<=200 && (ok ? ok(rest) : !!m[2] && m[2]!=='-' && m[2]!=='–')) raw[k] = rest; }
-      else if (!ok && k!=='location' && !m[2] && !/^(ten cong ty|company name|vi tri tuyen dung|vi tri ung tuyen|chuc danh|job title)$/.test(m[1])) continue;   // a bare "Company" is usually a site menu
-      else {
-        const next = lines.slice(i+1, i+3).find((x,n) => !RX_NOISE.test(P[i+1+n]) || (k==='experience' && /^\d{1,2}$/.test(x)));
-        if (next && next.length<=(ok ? 80 : 140) && (ok ? ok(next) : !RX_DESC.test(plain(next)) && !RX_REQ.test(plain(next)))) raw[k] = next;
-      }
-    }
-  });
-  if (/^\d{1,2}$/.test(raw.experience||'')) raw.experience = 'Minimum '+raw.experience+(raw.experience==='1' ? ' year' : ' years');
-  // the job title is usually spelled out in the link, which finds it even when site menus were copied too
-  let at = -1;
-  if (v.url){
-    let slug = ''; try { slug = decodeURIComponent(new URL(v.url).pathname).split('/').filter(Boolean).filter(x => /[a-z]/i.test(x)).pop() || ''; } catch(e){}
-    slug = slug.replace(/\.html$/i,'').replace(/\.[0-9a-f]{6,}$/i,'').replace(/-jv$/,'').replace(/(-\d{6,})+$/,'');
-    let best = 0.6; if (words(slug).trim().includes(' ')) lines.forEach((x,i) => { if (x.length<=160){ const s = titleSimilarity(x, slug); if (s>best){ best = s; at = i; } } });
-  }
-  // otherwise look just above the pay line that sits under the title on job sites
-  if (at<0 && P.findIndex(p => RX_DESC.test(p))>14){
-    const pay = P.findIndex((p,i) => i<80 && p.length<=60 && (RX_NEGO.test(p) || readSalary(p).currency));
-    for (let i=pay-1; i>=0 && i>=pay-4; i--) if (!RX_NOISE.test(P[i]) && !RX_COMPANY.test(P[i])){ at = i; break; }
-  }
-  if (at>=0) set('title', lines[at], 'guess');
-  const start = Math.max(at, 0);
-  set('title', raw.title, 'label'); set('company', raw.company, 'label'); set('location', raw.location, 'label'); set('experience', raw.experience, 'label');
-  set('salaryText', raw.salary, 'label');
-  if (raw.deadline){ const d = readDate(raw.deadline); set('deadline', d.date, d.approx ? 'calculated' : 'label'); }
-  if (raw.posted){ const d = readDate(raw.posted); set('postedDate', d.date, d.approx ? 'calculated' : 'label'); v.postedApprox = d.approx; }
-  // LinkedIn layout: company / title / "City · 2 weeks ago · 50 applicants"
-  const li = P.findIndex((p,i) => i<80 && i>=start && /·/.test(p) && /(ago|applicant|people clicked|truoc|ung vien)/.test(p));
-  if (li>0){
-    const seg = lines[li].split('·').map(x => x.trim());
-    if (RX_CITY.test(plain(seg[0])) || !/ago|truoc/.test(plain(seg[0]))) set('location', seg[0], 'guess');
-    const ago = seg.map(readDate).find(Boolean);
-    if (ago && v.postedDate==null){ set('postedDate', ago.date, 'calculated'); v.postedApprox = true; }
-    const prev = []; for (let i=li-1; i>=0 && prev.length<2; i--) if (!RX_NOISE.test(P[i]) && lines[i].length<=160) prev.push(lines[i]);
-    set('title', prev[0], 'guess'); set('company', prev[1], 'guess');
-  }
-  // recruiter posts: "We are hiring: X", "Tuyển dụng X"
-  for (let i=0; i<Math.min(lines.length,15) && v.title==null; i++){
-    if (RX_NOISE.test(P[i])) continue;
-    const m = /(?:\bhiring|\btuyen dung|\btuyen gap|\bcan tuyen|^[^a-z0-9]*tuyen)\b\s*[:!\-–]*\s*(?:an? |vi tri |for )?/.exec(P[i]);
-    const t = m ? lines[i].slice(m.index+m[0].length).replace(/[#!*|]+.*$/,'').trim() : '';
-    if (t.length>=4 && t.length<=100 && /[a-z]/.test(plain(t))) set('title', t, 'guess');
-  }
-  const top = lines.slice(start, start+14), TP = P.slice(start, start+14);
-  if (v.title==null){ const i = top.findIndex((x,n) => !RX_NOISE.test(TP[n]) && x.length>=3 && x.length<=140 && !RX_COMPANY.test(TP[n]) && !RX_DESC.test(TP[n]) && !RX_REQ.test(TP[n])); if (i>=0) set('title', top[i], 'guess'); }
-  // on job sites the company sits between the title and the pay line
-  if (v.company==null && at>=0 && lines[at+1] && lines[at+1].length<=140){ const isPay = p => p!=null && p.length<=60 && (RX_NEGO.test(p) || !!readSalary(p).currency); if (!isPay(P[at+1]) && !RX_NOISE.test(P[at+1]) && !readDate(P[at+1]) && (isPay(P[at+2]) || isPay(P[at+3]))) set('company', lines[at+1], 'guess'); }
-  if (v.company==null){ const i = top.findIndex((x,n) => x!==v.title && x.length<=140 && RX_COMPANY.test(TP[n]) && !RX_NOISE.test(TP[n])); if (i>=0) set('company', top[i], 'guess'); }
-  if (v.company==null){ const i = P.findIndex((p,n) => n>=start && lines[n]!==v.title && p.length<=100 && /^(cong ty|ctcp|tap doan|ngan hang|tong cong ty) \S/.test(p) && !/[.;:]$/.test(p)); if (i>=0) set('company', lines[i], 'guess'); }
-  if (v.location==null){ const i = top.findIndex((x,n) => x!==v.title && x!==v.company && x.length<=90 && RX_CITY.test(TP[n])); if (i>=0) set('location', top[i], 'guess'); }
-  if (v.deadline==null){ const i = P.findIndex((p,n) => n>=start && p.length<=200 && /\b(before|by|until|deadline|truoc|den het|han)\b/.test(p) && readDate(p) && !readDate(p).approx); if (i>=0) set('deadline', readDate(P[i]).date, 'guess'); }
-  if (v.experience==null){ const i = P.findIndex((p,n) => n>start && p.length<=160 && /kinh nghiem|experience/.test(p) && readYears(p)!=null); if (i>=0) set('experience', lines[i].replace(/^[^\p{L}\p{N}]+/u,''), 'guess'); }
-  if (v.salaryText==null){ const i = lines.findIndex((x,n) => n>=start && n<start+40 && x.length<=80 && x!==v.title && (readSalary(x).currency || RX_NEGO.test(P[n]))); if (i>=0) set('salaryText', lines[i], 'guess'); }
-  if (v.salaryText){ const s = readSalary(v.salaryText); if (s.min!=null || s.max!=null) Object.assign(v, { salaryMin:s.min, salaryMax:s.max, currency:s.currency, salaryPeriod:s.period }); }
-  const mail = (String(text||'').match(/[^\s@<>(),;:]+@[^\s@<>(),;:]+\.[a-z]{2,}/gi) || []).map(x => x.replace(/[.]+$/,'')).find(x => !/@(.*\.)?(careerviet\.vn|careerbuilder\.vn|vietnamworks\.com|navigosgroup\.com|topcv\.vn|indeed\.com|linkedin\.com)$/i.test(x));   // not the job site's own help desk
-  if (mail) set('contactInfo', mail, 'guess');
-  // description and requirements
-  const iD = P.findIndex(p => RX_DESC.test(p)), iR = P.findIndex(p => RX_REQ.test(p));
-  const clean = (a, b) => lines.slice(a, b).filter((x,i) => !RX_JUNK.test(P[a+i]));
-  const stopFrom = a => { const n = P.findIndex((p,i) => i>a && RX_STOP.test(p)); return n<0 ? lines.length : n; };
-  if (iR>=0){
-    let e = lines.length; for (let i=iR+1; i<lines.length; i++) if (RX_END.test(P[i]) || RX_STOP.test(P[i]) || RX_DESC.test(P[i])){ e = i; break; }
-    set('requirements', clean(iR+1, e).join('\n').slice(0, LEAD_REQ_MAX), 'label');
-    const from = iD>=0 && iD<iR ? iD+1 : start;
-    const body = clean(from, iR).concat(iD>iR ? clean(iD+1, stopFrom(iD)) : e<lines.length && RX_BENEFIT.test(P[e]) ? clean(e, stopFrom(e)) : []);
-    set('description', body.join('\n').slice(0, JD_MAX), iD>=0 ? 'label' : 'guess');
-  } else if (lines.length>1) set('description', clean(iD>=0 ? iD+1 : start, iD>=0 ? stopFrom(iD) : lines.length).join('\n').slice(0, JD_MAX), iD>=0 ? 'label' : 'guess');
-  return { v, how };
-}
-
-/* ---------- duplicates ---------- */
-const companyKey = s => { const w = words(s), k = w.replace(/ (cong ty|co phan|tnhh|mtv|mot thanh vien|tmcp|thuong mai|ngan hang|cp|ctcp|jsc|joint stock|company|commercial|co|ltd|limited|corporation|corp|inc|llc|group|bank|viet nam|vietnam)(?= )/g,'').trim(); return k || w.trim(); };
-function titleSimilarity(a, b){
-  const A = new Set(words(a).trim().split(' ')), B = new Set(words(b).trim().split(' '));
-  let n = 0; A.forEach(x => { if (B.has(x)) n++; });
-  return n/(A.size+B.size-n || 1);
-}
-const leadKeys = l => [l.url].concat((l.altLinks||[]).map(a => a.url)).map(urlKey).filter(Boolean);
-/** exact = same post (same link); similar = same company and a close job title. */
-function findDuplicateLead(x, exceptId){
-  const keys = leadKeys(x), others = S().leads.filter(l => l.id!==exceptId);
-  const exact = keys.length ? others.find(l => leadKeys(l).some(k => keys.includes(k))) : null;
-  if (exact) return { lead:exact, exact:true };
-  if (!x.company || !x.title) return null;
-  const ck = companyKey(x.company);
-  const sim = others.find(l => l.company && companyKey(l.company)===ck && titleSimilarity(l.title, x.title)>=0.6);
-  return sim ? { lead:sim, exact:false } : null;
-}
-function findJobForLead(l){
-  const keys = leadKeys(l);
-  return S().jobs.find(j => keys.length && j.cvUrl && keys.includes(urlKey(j.cvUrl)))
-    || (l.company && l.title ? S().jobs.find(j => companyKey(j.company)===companyKey(l.company) && words(j.title)===words(l.title)) : null) || null;
-}
-const LEAD_FILL = ['title','company','location','salaryText','experience','contactInfo','postedDate','deadline','description','requirements'];
-/** Copies only what the kept lead is missing; existing values are never replaced. */
-function mergeLead(keep, extra){
-  LEAD_FILL.forEach(k => { if (!keep[k] && extra[k]){ keep[k] = extra[k]; if (k==='postedDate') keep.postedApprox = !!extra.postedApprox; } });
-  if (keep.salaryMin==null && keep.salaryMax==null && (extra.salaryMin!=null || extra.salaryMax!=null)) ['salaryMin','salaryMax','currency','salaryPeriod'].forEach(k => { keep[k] = extra[k]; });
-  const keys = leadKeys(keep);
-  if (extra.url && !keys.includes(urlKey(extra.url))){ if (!keep.url){ keep.url = extra.url; keep.source = extra.source; } else keep.altLinks.push({ source:extra.source, url:extra.url }); }
-  keep.dismissed = false; keep.updatedAt = nowISO();
-  return keep;
-}
-
-/* ---------- availability ---------- */
-function leadAvailability(l, t){
-  t = t || D.today();
-  if (l.closed) return { key:'closed', label:'Closed', cls:'tag-overdue', why: l.id && isFeedLead(l) ? 'This post is no longer on the company site, or you marked it as closed.' : 'You marked this post as closed.' };
-  if (l.deadline && l.deadline<t) return { key:'expired', label:'Expired', cls:'tag-overdue', why:'The deadline '+D.fmt(l.deadline)+' has passed.' };
-  if (l.checkedAt) return { key:'open', label:'Open · checked '+D.fmtShort(l.checkedAt), cls:'tag-open', why:(l.id && isFeedLead(l) ? 'The post was still on the company site on ' : 'You confirmed the post was open on ')+D.fmt(l.checkedAt)+'.' };
-  if (l.deadline) return { key:'open', label:'Open by deadline', cls:'tag-open', why:'The deadline '+D.fmt(l.deadline)+' has not passed. The post itself was not checked.' };
-  return { key:'unverified', label:'Unverified', cls:'tag-neutral', why:'No deadline is known and nobody has checked the original post.' };
-}
-
-/* ---------- matching score ---------- */
-function evalCriterion(l, c){
-  if (c.field==='salary'){
-    const top = l.salaryMax!=null ? l.salaryMax : l.salaryMin;
-    if (top==null) return { r:'unknown', note:'salary not provided' };
-    if (l.currency!==c.currency) return { r:'unknown', note:`posted in ${l.currency}, not converted` };
-    const f = l.salaryPeriod==='Annual' ? 12 : 1;
-    if (top/f >= c.value) return { r:'yes', note:salaryText(l,true) };
-    return l.salaryMax==null ? { r:'unknown', note:'no maximum given' } : { r:'no', note:salaryText(l,true) };
-  }
-  if (c.field==='experience'){
-    const y = readYears(l.experience);
-    if (y==null) return { r:'unknown', note:'experience not provided' };
-    return { r: y<=c.value ? 'yes' : 'no', note: y ? `asks for ${y}+ years` : 'no experience needed' };
-  }
-  const parts = { any:[l.title,l.company,l.location,l.experience,l.salaryText,l.description,l.requirements], text:[l.description,l.requirements] }[c.field] || [l[c.field]];
-  const hay = words(parts.filter(Boolean).join(' \n '));
-  const keys = splitKeywords(c.value), hit = keys.filter(k => hasWords(hay, k));
-  const known = c.field==='any' || c.field==='text' ? !!(l.description || l.requirements) : !!hay.trim();
-  if (hit.length===keys.length || (c.mode==='any' && hit.length)) return { r:'yes', note:'found: '+hit.join(', ') };
-  if (!known) return { r:'unknown', note: c.field==='any' || c.field==='text' ? 'no description to check' : CRIT_FIELDS[c.field].toLowerCase()+' not provided' };
-  return { r:'no', part: hit.length/keys.length, note: hit.length ? `only found: ${hit.join(', ')}` : 'not found' };
-}
-/** Weighted share of the criteria that could be checked. Unknown information never adds or removes points. */
-function scoreLead(l){
-  const all = S().research.criteria;
-  if (!all.length) return { state:'none', label:'Not scored', rows:[] };
-  let got = 0, max = 0, checked = 0, scored = 0, excluded = '';
-  const rows = all.map(c => {
-    const e = evalCriterion(l, c);
-    if (c.role==='exclude'){ if (e.r==='yes' && !excluded) excluded = 'contains an excluded term'; }
-    else {
-      scored++;
-      if (e.r!=='unknown'){ checked++; max += c.weight; got += c.weight*(e.r==='yes' ? 1 : (e.part||0)); }
-      if (c.role==='must' && e.r==='no' && !excluded) excluded = 'fails a must-have';
-    }
-    return { c, e };
-  });
-  const base = { rows, checked, scored };
-  if (excluded) return Object.assign(base, { state:'excluded', label:'Excluded', why:excluded });
-  if (!scored) return Object.assign(base, { state:'none', label:'Not scored' });
-  if (!checked) return Object.assign(base, { state:'nodata', label:'No data' });
-  const score = Math.round(got/max*100);
-  return Object.assign(base, { state:'ok', score, label:score+'%' });
-}
-const critText = c => c.field==='salary' ? `Salary at least ${fmtNum(c.value,c.currency)} ${c.currency}/month` : c.field==='experience' ? `Asks for at most ${plural(c.value,'year')} of experience` : `${CRIT_FIELDS[c.field]}: ${c.mode==='all' ? 'all of ' : ''}${splitKeywords(c.value).join(', ')}`;
-
-/* ---------- lead → tracker ---------- */
-function leadJobData(l){
-  const extra = [ l.location && 'Location: '+l.location, l.experience && 'Experience: '+l.experience, l.salaryText && 'Salary as posted: '+l.salaryText, l.postedDate && 'Posted: '+(l.postedApprox ? 'about ' : '')+D.fmt(l.postedDate), 'Source: '+l.source ].filter(Boolean).join('\n');
-  return { company:l.company.slice(0,120), title:l.title.slice(0,140), salaryMin:l.salaryMin, salaryMax:l.salaryMax, currency:l.currency, salaryPeriod:l.salaryPeriod, deadline:l.deadline,
-    contactInfo: l.contactInfo && validContact(l.contactInfo) ? l.contactInfo : '', cvUrl:l.url, notes:extra,
-    jobDescription: (l.description+(l.requirements ? (l.description ? '\n\n' : '')+'Requirements\n'+l.requirements : '')).slice(0, JD_MAX) };
-}
-/** A linked job receives details the lead gained later, but only where the job is still blank. */
-function fillJobFromLead(job, l){
-  const d = leadJobData(l), next = {}; JOB_FIELDS.forEach(k => { next[k] = job[k]; });
-  ['deadline','contactInfo','cvUrl','jobDescription'].forEach(k => { if (!job[k] && d[k]) next[k] = d[k]; });
-  if (job.salaryMin==null && job.salaryMax==null) ['salaryMin','salaryMax','currency','salaryPeriod'].forEach(k => { next[k] = d[k]; });
-  return updateJob(job, next);
 }
 
 /* =========================================================
@@ -2386,19 +1902,18 @@ function notifyMoved(moved){
   toast(`${plural(n,'job')} moved from Applied to No Response (${AUTO_NO_RESPONSE_DAYS} days without a response).`, 'info', { duration:7000, action:{ label:'View', fn:() => { resetFilters(); App.filters.statuses.add('No Response'); switchTab('tracker'); } } });
 }
 function renderAll(){
+  syncSavedStatus();
   $('#tabCountJobs').textContent = S().jobs.length;
   $('#tabCountNotes').textContent = S().notes.length;
-  $('#tabCountLeads').textContent = S().leads.filter(l => leadView(l)==='active').length;
   if (App.tab==='dashboard') renderDashboard();
   else if (App.tab==='tracker') renderTracker();
-  else if (App.tab==='research') renderResearch();
   else renderNotes();
   App.lastDay = D.today();
 }
 function switchTab(tab){
   App.tab = tab;
   $$('.tab').forEach(b => { const on = b.dataset.tab===tab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  ['dashboard','tracker','research','notes'].forEach(t => { $('#tab-'+t).hidden = t!==tab; });
+  ['dashboard','tracker','notes'].forEach(t => { $('#tab-'+t).hidden = t!==tab; });
   renderAll();
   window.scrollTo({ top:0 });
 }
@@ -2492,14 +2007,14 @@ function renderDashboard(){
   el.innerHTML = head
     + `<div class="kpi-grid">
         ${kpiCard('Total Applications', total, `${openApps} open · ${total-openApps} closed`, 'var(--primary)', 'goto-all')}
-        ${kpiCard('Active Interviews', counts.Interview, `${pct(counts.Interview,total)} of all applications`, 'var(--s-interview)', 'goto-status', 'Interview')}
+        ${kpiCard('Active Interviews', counts.Interview, `${pct(counts.Interview,total)} of all ${nSaved ? 'applications' : 'jobs'}`, 'var(--s-interview)', 'goto-status', 'Interview')}
         ${kpiCard('Offers Received', counts.Offer, counts.Offer ? 'Awaiting your decision' : 'No open offers', 'var(--s-offer)', 'goto-status', 'Offer')}
         ${kpiCard('Upcoming Deadlines', attention.length, `${nOver} overdue · ${nUrg} due in ≤ ${URGENT_DAYS} days`, 'var(--warn)', 'goto-deadlines', null, attention.length>0)}
       </div>`
     + `<div class="status-grid">${STATUSES.map(s => `<button type="button" class="status-card st-${sk(s)}" data-action="goto-status" data-status="${esc(s)}" title="${esc(STATUS_DESC[s])} — click to view"><span class="s-name"><span class="dot-c"></span>${esc(s)}</span><span class="s-val">${counts[s]}</span><span class="s-pct">${s==='Saved' ? 'Not applied yet' : pct(counts[s],total)+' of total'}</span></button>`).join('')}</div>`
     + `<div class="dash-grid">
         <section class="panel span-12"><div class="panel-head"><h2>Priority Overview</h2><span class="sub">How your applications are spread across High, Medium and Low priority</span></div>${priorityHTML(jobs, t)}</section>
-        <section class="panel span-7"><div class="panel-head"><h2>Application Pipeline Distribution</h2><span class="sub">Current status of ${plural(total,'application')}${nSaved ? ' and '+plural(nSaved,'saved job') : ''} · click a bar to filter</span></div>${pipelineHTML(counts, total)}</section>
+        <section class="panel span-7"><div class="panel-head"><h2>Application Pipeline Distribution</h2><span class="sub">Current status of ${nSaved ? plural(total,'application')+' and '+plural(nSaved,'saved job') : 'all '+plural(total,'job')} · click a bar to filter</span></div>${pipelineHTML(counts, total)}</section>
         <section class="panel span-5"><div class="panel-head"><h2>Application Outcome Analysis</h2></div>${outcomeHTML(apps, counts)}</section>
         <section class="panel span-4"><div class="panel-head"><h2>Recent Activity</h2><span class="sub">4 most recently active jobs</span></div>${recentHTML(jobs)}</section>
         <section class="panel span-4"><div class="panel-head"><h2>Salary Overview</h2><span class="sub">Expected salary</span></div>${salaryHTML(apps)}</section>
@@ -2916,8 +2431,7 @@ function jobDetailsHTML(job){
     job.cvFile ? (cvMissing(job.cvFile)
       ? `<span style="color:var(--danger)">${ICON('file',13)} CV file not found: ${esc(job.cvFile)}</span>`
       : `<a href="${esc(cvHref(job.cvFile))}" target="_blank" rel="noopener">${ICON('file',13)} Open CV: ${esc(cvName(job.cvFile))}</a>`) : '',
-    job.cvUrl ? `<a href="${esc(job.cvUrl)}" target="_blank" rel="noopener noreferrer">${ICON('link',13)} Open application link</a>` : '',
-    leadForJob(job.id) ? `<button type="button" class="link-btn" data-action="lead-open" data-id="${esc(leadForJob(job.id).id)}">View in Job Research</button>` : ''
+    job.cvUrl ? `<a href="${esc(job.cvUrl)}" target="_blank" rel="noopener noreferrer">${ICON('link',13)} Open application link</a>` : ''
   ].filter(Boolean).join(' &nbsp;·&nbsp; ');
   const nl = notes.length ? `<div class="list">${notes.map(n => `<div class="li" role="button" tabindex="0" data-action="open-note" data-id="${esc(n.id)}"><div class="li-main"><div class="li-title">${esc(n.round || 'Interview')}</div><div class="li-sub">${D.fmt(n.interviewDate)} · ${plural(n.questions.length,'question')}${n.lessons ? ' · '+esc(truncate(firstLine(n.lessons),60)) : ''}</div></div></div>`).join('')}</div>` : emptySm('No interview notes linked to this job yet.');
   return `<div class="section-title"><span>History &amp; interview notes</span></div>
@@ -2929,457 +2443,6 @@ function jobDetailsHTML(job){
     <div class="meta-line">Job ID: ${esc(job.id)} · Created ${D.fmtDT(job.createdAt)} · Updated ${D.fmtDT(job.updatedAt)}</div>`;
 }
 
-/* =========================================================
-   11b. JOB RESEARCH TAB
-   ========================================================= */
-const slugOf = s => plain(s).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-/** Plain links to each site's own search page. The app never reads those pages. */
-const SEARCH_LINKS = [
-  { name:'LinkedIn Jobs', loc:true, url:(k,l) => 'https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(k)+(l ? '&location='+encodeURIComponent(l) : '') },
-  { name:'LinkedIn Posts', loc:true, url:(k,l) => 'https://www.linkedin.com/search/results/content/?keywords='+encodeURIComponent('hiring '+k+(l ? ' '+l : '')) },
-  { name:'VietnamWorks', url:k => 'https://www.vietnamworks.com/viec-lam?q='+encodeURIComponent(k) },
-  { name:'Indeed', loc:true, url:(k,l) => 'https://vn.indeed.com/jobs?q='+encodeURIComponent(k)+(l ? '&l='+encodeURIComponent(l) : '') },
-  { name:'TopCV', url:k => 'https://www.topcv.vn/tim-viec-lam-'+slugOf(k) },
-  { name:'CareerViet', url:k => 'https://careerviet.vn/viec-lam/'+slugOf(k)+'-k-vi.html' }
-];
-function resetLeadFilters(){ App.lf = { q:'', view:'active', source:'', avail:'', sort:'score' }; }
-resetLeadFilters();
-const leadFiltersActive = () => { const f = App.lf; return !!(f.q.trim() || f.source || f.avail || f.view!=='active'); };
-const leadView = l => leadJob(l) ? 'saved' : l.dismissed ? 'dismissed' : 'active';
-const NP = '<span class="np">Not provided</span>';
-const leadSalary = l => l.salaryText || salaryText(l, true);
-
-function filteredLeads(){
-  const f = App.lf, q = words(f.q).trim(), t = D.today();
-  const list = S().leads.map(l => ({ l, s:scoreLead(l), a:leadAvailability(l, t) })).filter(({ l, a }) => {
-    if (f.view!=='all' && leadView(l)!==f.view) return false;
-    if (f.source && l.source!==f.source && !l.altLinks.some(x => x.source===f.source)) return false;
-    if (f.avail==='live' ? (a.key==='closed' || a.key==='expired') : f.avail && a.key!==f.avail) return false;
-    return !q || words([l.title,l.company,l.location,l.description,l.requirements].join(' ')).includes(q);
-  });
-  const rank = x => x.s.state==='ok' ? x.s.score : x.s.state==='excluded' ? -2 : -1;
-  const newest = (x,y) => y.l.createdAt.localeCompare(x.l.createdAt);
-  const cmp = { score:(x,y) => rank(y)-rank(x) || newest(x,y), newest, deadline:(x,y) => (x.l.deadline||'9999').localeCompare(y.l.deadline||'9999') || newest(x,y), posted:(x,y) => (y.l.postedDate||'').localeCompare(x.l.postedDate||'') || newest(x,y) }[f.sort];
-  return list.sort(cmp);
-}
-function scoreHTML(s){
-  const cls = s.state==='ok' ? (s.score>=70 ? 'hi' : s.score>=40 ? 'mid' : 'lo') : s.state==='excluded' ? 'out' : 'na';
-  const tip = s.state==='ok' ? `Based on ${s.checked} of ${plural(s.scored,'criterion','criteria')} that could be checked` : s.state==='excluded' ? 'This post '+s.why : s.state==='nodata' ? 'The post does not contain the information your criteria need' : 'Add criteria to score your leads';
-  return `<span class="lead-score ${cls}" title="${esc(tip)}">${esc(s.label)}</span>`;
-}
-function syncResearchToolbar(){
-  const f = App.lf, leads = S().leads, n = { active:0, saved:0, dismissed:0 };
-  leads.forEach(l => n[leadView(l)]++);
-  const s = $('#leadSearch'); if (s.value!==f.q) s.value = f.q;
-  $('#leadView').innerHTML = [['active','To review'],['saved','In Job Tracker'],['dismissed','Dismissed'],['all','All leads']].map(([k,t]) => `<option value="${k}">${t} (${k==='all' ? leads.length : n[k]})</option>`).join('');
-  $('#leadView').value = f.view;
-  $('#leadSource').innerHTML = '<option value="">All sources</option>'+optionsHTML(LEAD_SOURCES, f.source);
-  $('#leadAvail').value = f.avail; $('#leadSort').value = f.sort;
-  $('#clearLeadFiltersBtn').disabled = !leadFiltersActive();
-  $('#critCount').textContent = S().research.criteria.length;
-  $('#savedSearches').innerHTML = S().research.searches.map(x => `<span class="chip search-chip"><button type="button" data-action="search-use" data-id="${esc(x.id)}" title="Use this search">${esc(x.keyword)}${x.location ? ' · '+esc(x.location) : ''}</button><button type="button" data-action="search-remove" data-id="${esc(x.id)}" aria-label="Remove saved search ${esc(x.keyword)}" title="Remove">×</button></span>`).join('');
-}
-function syncSearchLinks(){
-  const k = $('#srKeyword').value.trim(), l = $('#srLocation').value.trim();
-  $('#searchLinks').innerHTML = SEARCH_LINKS.map(x => k && (slugOf(k) || x.loc) ? `<a class="btn" href="${esc(x.url(k,l))}" target="_blank" rel="noopener noreferrer">${ICON('link',13)} ${x.name}</a>` : `<button type="button" class="btn" disabled>${ICON('link',13)} ${x.name}</button>`).join('');
-  $('#saveSearchBtn').disabled = !k;
-  renderFeedPanel();
-}
-function renderResearch(){
-  renderFeedPanel();
-  syncResearchToolbar();
-  const all = S().leads, list = filteredLeads(), body = $('#leadBody'), nCrit = S().research.criteria.length;
-  const toReview = all.filter(l => leadView(l)==='active').length;
-  $('#researchSummary').textContent = all.length ? `${plural(toReview,'lead')} to review · ${all.filter(leadJob).length} in Job Tracker` : 'Collect job posts from any site, compare them, and save the good ones to your tracker';
-  if (!all.length){
-    body.innerHTML = `<div class="card empty"><div class="e-title">No leads yet</div><p>Type a job title above and press “Find jobs now” to collect posts from company sites, or paste a post you found elsewhere.</p><div class="e-actions"><button type="button" class="btn btn-primary" data-action="lead-add">+ Add lead</button><button type="button" class="btn" data-action="lead-criteria">Set matching criteria</button></div></div>`;
-    return;
-  }
-  const hint = nCrit ? '' : `<div class="result-line">Leads are not scored yet. <button type="button" class="link-btn" data-action="lead-criteria">Set matching criteria</button></div>`;
-  body.innerHTML = hint + (list.length ? `<div class="notes-grid">${list.map(leadCardHTML).join('')}</div>`
-    : `<div class="card empty"><div class="e-title">${leadFiltersActive() ? 'No leads match your filters' : 'Nothing left to review'}</div><div class="e-actions">${leadFiltersActive() ? '<button type="button" class="btn" data-action="lead-clear-filters">Clear filters</button>' : '<button type="button" class="btn btn-primary" data-action="lead-add">+ Add lead</button>'}</div></div>`)
-    + (App.lf.view==='dismissed' && list.length ? `<p style="margin-top:12px"><button type="button" class="btn btn-sm" data-action="lead-clear-dismissed">Delete all dismissed leads…</button></p>` : '');
-}
-function leadCardHTML({ l, s, a }){
-  const id = esc(l.id), job = leadJob(l);
-  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
-  return `<article class="card note-card lead-card" data-action="lead-open" data-id="${id}" tabindex="0" aria-label="${esc(l.title+(l.company ? ' — '+l.company : ''))}">
-    <div class="nc-head"><div style="min-width:0"><div class="nc-company">${esc(l.title)}</div><div class="nc-title">${l.company ? esc(l.company) : 'Company: '+NP}</div></div>${scoreHTML(s)}</div>
-    <dl class="lead-kv">${row('Location', l.location ? esc(l.location) : NP)}${row('Salary', leadSalary(l) ? esc(leadSalary(l)) : NP)}${row('Experience', l.experience ? esc(l.experience) : NP)}${row('Posted', l.postedDate ? (l.postedApprox ? '~ ' : '')+D.fmt(l.postedDate) : NP)}${row('Deadline', l.deadline ? D.fmt(l.deadline) : NP)}</dl>
-    <div class="nc-foot"><span class="topics"><span class="tag tag-neutral">${esc(l.source)}</span>${l.altLinks.length ? `<span class="tag tag-neutral" title="${esc(l.altLinks.map(x => x.source).join(', '))}">+${l.altLinks.length} more</span>` : ''}<span class="tag ${a.cls}" title="${esc(a.why)}">${esc(a.label)}</span>${job ? badge(job.status) : ''}</span></div>
-    <div class="lead-actions" data-action="noop">
-      ${job ? `<button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : `<button type="button" class="btn btn-sm btn-primary" data-action="lead-save" data-id="${id}">Save to Tracker</button>`}
-      ${l.url ? `<a class="btn btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">Original</a>` : ''}
-      <span style="flex:1"></span>
-      ${job ? '' : l.dismissed ? `<button type="button" class="btn btn-sm btn-ghost" data-action="lead-restore" data-id="${id}">Restore</button>` : `<button type="button" class="btn btn-sm btn-ghost" data-action="lead-dismiss" data-id="${id}">Dismiss</button>`}
-    </div>
-  </article>`;
-}
-
-/* ---------- lead details ---------- */
-function openLeadModal(id){
-  const l = findLead(id); if (!l){ toast('This lead no longer exists.', 'warn'); return; }
-  const s = scoreLead(l), a = leadAvailability(l), job = leadJob(l), i = esc(l.id);
-  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`, t = v => v ? esc(v) : NP;
-  const link = (x, n) => `<a href="${esc(x)}" target="_blank" rel="noopener noreferrer">${ICON('link',12)} ${esc(n)}</a>`;
-  const mark = { yes:['ok','Match'], no:['bad','No match'], unknown:['na','Unknown'] };
-  const crit = s.rows.length ? `<div class="crit-results">${s.rows.map(({ c, e }) => { const ex = c.role==='exclude', m = ex ? { yes:['bad','Found'], no:['ok','Not found'], unknown:['na','Unknown'] }[e.r] : mark[e.r]; return `<div class="crit-res ${m[0]}"><b>${m[1]}</b><span>${ex ? 'Exclude — ' : c.role==='must' ? 'Must have — ' : ''}${esc(critText(c))}<span class="muted"> · ${esc(e.note)}</span></span></div>`; }).join('')}</div><p class="footnote">${s.state==='ok' ? `Score uses ${s.checked} of ${plural(s.scored,'criterion','criteria')}. ` : s.state==='excluded' ? 'Excluded: this post '+esc(s.why)+'. ' : ''}Unknown items are left out of the score.</p>`
-    : `<p class="small muted">No matching criteria yet. <button type="button" class="link-btn" data-action="lead-criteria">Set criteria</button></p>`;
-  const block = (h, v) => `<h3 style="margin:18px 0 6px">${h}</h3>${v ? `<div class="pre lead-text">${esc(v)}</div>` : NP}`;
-  Modal.open({ title:esc(l.title), size:'lg',
-    body:`<div class="detail-grid"><div><dl class="kv" style="margin-top:0">${row('Company',t(l.company))}${row('Location',t(l.location))}${row('Salary',leadSalary(l) ? esc(leadSalary(l)) : NP)}${row('Experience',t(l.experience))}${row('Posted',l.postedDate ? D.fmt(l.postedDate)+(l.postedApprox ? ' <span class="muted">(approximate)</span>' : '') : NP)}${row('Deadline',l.deadline ? D.fmt(l.deadline) : NP)}${row('Contact',t(l.contactInfo))}${row('Source',esc(l.source))}${row('Original',l.url ? link(l.url,'Open original post') : NP)}${l.altLinks.length ? row('Also on', l.altLinks.map(x => link(x.url,x.source)).join('<br>')) : ''}${row('Status in tracker', job ? badge(job.status) : 'Not saved')}</dl></div>
-      <div><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><h3>Matching score</h3>${scoreHTML(s)}</div>${crit}
-      <h3 style="margin:16px 0 6px">Availability <span class="tag ${a.cls}">${esc(a.label)}</span></h3><p class="small muted">${esc(a.why)}</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn btn-sm" data-action="lead-checked" data-id="${i}">I checked: still open</button>${l.closed ? '' : `<button type="button" class="btn btn-sm" data-action="lead-closed" data-id="${i}">Mark as closed</button>`}</div></div></div>
-      ${block('Job description', l.description)}${block('Requirements', l.requirements)}`,
-    footer:`<button type="button" class="btn btn-ghost" style="color:var(--danger)" data-action="lead-delete" data-id="${i}">${ICON('trash',14)} Delete</button><span class="spacer"></span><button type="button" class="btn" data-action="lead-edit" data-id="${i}">Edit</button>${job ? `<button type="button" class="btn btn-primary" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : `<button type="button" class="btn btn-primary" data-action="lead-save" data-id="${i}">Save to Tracker</button>`}` });
-}
-
-/* ---------- add / edit ---------- */
-function openPasteModal(){
-  Modal.open({ title:'Add lead', size:'lg',
-    body:`<form id="pasteForm" novalidate autocomplete="off"><div class="form-grid">
-      ${fld('pasteUrl','Link to the job post','<input class="input" id="f_pasteUrl" name="pasteUrl" type="text" inputmode="url" placeholder="https://…">',{full:1, hint:'Recommended: it helps the app find the job title and duplicates, and lets you reopen the post.'})}
-      ${fld('pasteText','Job post text','<textarea class="input jd-text" id="f_pasteText" name="pasteText" autofocus placeholder="On the job page press Ctrl+A, then Ctrl+C, and paste here (Ctrl+V). On a phone, select the post text and copy it."></textarea>',{full:1, hint:'Works with LinkedIn, VietnamWorks, Indeed, TopCV, CareerViet and recruiter posts. You check every field before it is saved.'})}
-    </div></form>`,
-    footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="submit" form="pasteForm" class="btn btn-primary">Read details</button>`,
-    onMount: m => $('#pasteForm', m).addEventListener('submit', e => {
-      e.preventDefault();
-      const fm = e.target, text = fm.elements.pasteText.value, r = cleanLeadUrl(fm.elements.pasteUrl.value.trim()), errors = {};
-      if (!r.ok) errors.pasteUrl = 'Enter a valid web address.';
-      if (!text.trim() && !r.v) errors.pasteText = 'Paste the job post text or enter its link.';
-      showFormErrors(fm, errors); if (Object.keys(errors).length) return;
-      const known = r.v ? findDuplicateLead({ url:r.v, altLinks:[] }) : null;
-      if (known && !text.trim()){ Modal.close(true); toast('You already have this post.', 'info'); openLeadModal(known.lead.id); return; }
-      openLeadForm(null, readLeadText(text, r.v));
-      Modal.dirty = true;
-    })
-  });
-}
-function openLeadForm(id, read){
-  const l = id ? findLead(id) : null; if (id && !l) return;
-  const v = l || read.v, how = l ? {} : read.how;
-  const val = k => esc(v[k]==null ? '' : v[k]);
-  const hint = k => l ? '' : ({ given:'', label:'Read from the post.', guess:'<span class="warnmsg">Best guess — please check.</span>', calculated:'<span class="warnmsg">Calculated from wording such as “2 weeks ago” or “12 days left”.</span>' })[how[k]] || (how[k] ? '' : 'Not found in the post. Leave empty if unknown.');
-  const inp = (k, label, o) => fld(k, label, `<input class="input" id="f_${k}" name="${k}" value="${val(k)}" maxlength="${LEAD_TEXT_FIELDS[k]||2000}"${o && o.type ? ` type="${o.type}"` : ''}>`, Object.assign({ hint:hint(k) }, o));
-  Modal.open({ title: l ? 'Edit lead' : 'Check the details', size:'lg',
-    body:`<form id="leadForm" novalidate autocomplete="off"><div class="form-grid">
-      ${inp('title','Job title',{req:1})}${inp('company','Company')}
-      ${inp('location','Location')}${inp('experience','Experience')}
-      ${inp('salaryText','Salary as posted',{full:1})}
-      ${fld('salary','Salary in numbers',`<div class="salary-grid"><input class="input" id="f_salary" name="salaryMin" type="number" min="0" step="any" placeholder="Min" value="${val('salaryMin')}" aria-label="Minimum salary"><input class="input" name="salaryMax" type="number" min="0" step="any" placeholder="Max" value="${val('salaryMax')}" aria-label="Maximum salary"><select class="input" name="currency" aria-label="Currency">${optionsHTML(CURRENCIES, v.currency||'VND')}</select><select class="input" name="salaryPeriod" aria-label="Pay period">${optionsHTML(PERIODS, v.salaryPeriod||'Monthly')}</select></div>`,{full:1, hint:'Used for matching and copied to the tracker. Leave empty if the post gives no figure.'})}
-      ${inp('postedDate','Posted date',{type:'date'})}${inp('deadline','Deadline',{type:'date'})}
-      ${fld('source','Source',`<select class="input" id="f_source" name="source">${optionsHTML(LEAD_SOURCES, v.source||'Other')}</select>`)}${inp('contactInfo','Recruiter contact')}
-      ${inp('url','Original link',{full:1})}
-      ${fld('description','Job description',`<textarea class="input" rows="9" id="f_description" name="description" maxlength="${JD_MAX}">${val('description')}</textarea>`,{full:1, hint:hint('description')})}
-      ${fld('requirements','Requirements',`<textarea class="input" rows="7" id="f_requirements" name="requirements" maxlength="${LEAD_REQ_MAX}">${val('requirements')}</textarea>`,{full:1, hint:hint('requirements')})}
-    </div></form>`,
-    footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="submit" form="leadForm" class="btn btn-primary">${l ? 'Save changes' : 'Add lead'}</button>`,
-    onMount: m => {
-      const fm = $('#leadForm', m), E = fm.elements;
-      E.url.addEventListener('change', () => { const s = sourceOfUrl(E.url.value.trim()); if (s!=='Other') E.source.value = s; });
-      fm.addEventListener('submit', e => { e.preventDefault(); submitLeadForm(fm, id, v); });
-    }
-  });
-}
-async function submitLeadForm(fm, id, orig){
-  const E = fm.elements, g = n => (E[n].value||'').trim(), errors = {}, num = n => g(n)==='' ? null : Number(g(n));
-  const x = { source:g('source'), currency:g('currency'), salaryPeriod:g('salaryPeriod'), salaryMin:num('salaryMin'), salaryMax:num('salaryMax'), description:E.description.value.trim(), requirements:E.requirements.value.trim(), postedDate:g('postedDate'), deadline:g('deadline') };
-  Object.keys(LEAD_TEXT_FIELDS).forEach(k => { x[k] = g(k); });
-  if (!x.title) errors.title = 'Job title is required.';
-  const bad = n => (E[n].validity && E[n].validity.badInput) || (x[n]!=null && !(x[n]>=0));
-  if (bad('salaryMin') || bad('salaryMax')) errors.salary = 'Salary must be a positive number.';
-  else if (x.salaryMin!=null && x.salaryMax!=null && x.salaryMin>x.salaryMax) errors.salary = 'The minimum cannot be higher than the maximum.';
-  ['postedDate','deadline'].forEach(k => { if ((E[k].validity && E[k].validity.badInput) || (x[k] && !D.valid(x[k]))) errors[k] = 'Enter a complete, valid date.'; });
-  const u = cleanLeadUrl(g('url')); if (!u.ok) errors.url = 'Enter a valid web address.'; else x.url = u.v;
-  showFormErrors(fm, errors); if (Object.keys(errors).length) return;
-  x.postedApprox = !!orig.postedApprox && x.postedDate===orig.postedDate;
-  x.altLinks = id ? findLead(id).altLinks : [];
-  const dup = findDuplicateLead(x, id);
-  if (dup && !id){
-    const d = dup.lead;
-    const merge = dup.exact || await confirmDialog({ title:'Possible duplicate', message:`<p>You already have a similar lead:</p><p><b>${esc(d.title)}</b><br>${esc(d.company)}${d.location ? ' · '+esc(d.location) : ''} · ${esc(d.source)}</p><p>Is this the same job? Merging keeps the existing details, fills in what was missing and remembers both links.</p>`, confirmText:'Same job — merge', cancelText:'Keep both' });
-    if (merge){
-      mergeLead(d, x); const job = leadJob(d); if (job) fillJobFromLead(job, d);
-      await Modal.close(true); commit(dup.exact ? 'You already had this post. Missing details were filled in.' : 'Merged with the existing lead.'); return;
-    }
-  }
-  let l = id ? findLead(id) : null;
-  if (l){ Object.assign(l, x, { updatedAt:nowISO() }); const job = leadJob(l); if (job) fillJobFromLead(job, l); }
-  else { l = normalizeLead(Object.assign({ id:uid('lead') }, x)); S().leads.push(l); S().leads.sort(byId); }
-  await Modal.close(true);
-  commit(id ? 'Lead updated.' : `Added ${l.title}${l.company ? ' at '+l.company : ''}.`);
-}
-async function saveLeadFlow(id){
-  const l = findLead(id); if (!l || leadJob(l)) return;
-  if (!l.company){ swapModal(() => { openLeadForm(id); toast('Add the company name before saving to the tracker.', 'warn'); setTimeout(() => { const c = $('#f_company'); if (c) c.focus(); }, 60); }); return; }
-  const same = findJobForLead(l);
-  if (same){
-    const ok = await confirmDialog({ title:'Already in Job Tracker', message:`<p><b>${esc(same.company)}</b> — ${esc(same.title)} is already tracked as <b>${esc(same.status)}</b>.</p><p>Link this lead to it? No second job is created; blank details are filled in.</p>`, confirmText:'Link to it' });
-    if (!ok) return;
-    l.jobId = same.id; l.dismissed = false; l.updatedAt = nowISO(); fillJobFromLead(same, l);
-    if (Modal.isOpen()) await Modal.close(true);
-    commit(`Linked to ${same.company} in Job Tracker.`); return;
-  }
-  const a = leadAvailability(l);
-  if ((a.key==='closed' || a.key==='expired') && !(await confirmDialog({ title:'Save a closed post?', message:`<p>${esc(a.why)}</p>`, confirmText:'Save anyway' }))) return;
-  const job = createJob(Object.assign(leadJobData(l), { status:'Saved' }));
-  l.jobId = job.id; l.dismissed = false; l.updatedAt = nowISO();
-  if (Modal.isOpen()) await Modal.close(true);
-  commit(`${job.company} saved to Job Tracker.`);
-}
-function patchLead(id, patch, msg, undo){
-  const l = findLead(id); if (!l) return;
-  Object.assign(l, patch, { updatedAt:nowISO() }); Store.save(); renderAll();
-  toast(msg, 'success', undo ? { action:{ label:'Undo', fn:() => patchLead(id, undo, 'Lead restored.') } } : {});
-}
-async function deleteLeadFlow(id){
-  const l = findLead(id); if (!l) return;
-  const ok = await confirmDialog({ title:'Delete this lead?', message:`<p><b>${esc(l.title)}</b>${l.company ? ' — '+esc(l.company) : ''} will be permanently removed from Job Research.</p>${leadJob(l) ? '<p>The job stays in Job Tracker.</p>' : ''}`, confirmText:'Delete lead', danger:true });
-  if (!ok) return;
-  hideFeedLeads([l]); S().leads = S().leads.filter(x => x.id!==id);
-  if (Modal.isOpen()) await Modal.close(true);
-  commit('Lead deleted.');
-}
-async function clearDismissedFlow(){
-  const n = S().leads.filter(l => leadView(l)==='dismissed').length; if (!n) return;
-  if (!(await confirmDialog({ title:'Delete dismissed leads?', message:`<p>${plural(n,'dismissed lead')} will be permanently removed.</p>`, confirmText:'Delete', danger:true }))) return;
-  hideFeedLeads(S().leads.filter(l => leadView(l)==='dismissed')); S().leads = S().leads.filter(l => leadView(l)!=='dismissed'); commit(`${plural(n,'lead')} deleted.`);
-}
-
-/* ---------- criteria ---------- */
-function critRow(c){
-  c = c || { id:uid('crit'), field:'any', mode:'any', value:'', role:'score', weight:2, currency:'VND' };
-  const o = (map, sel) => Object.keys(map).map(k => `<option value="${k}"${String(sel)===k ? ' selected' : ''}>${esc(map[k])}</option>`).join('');
-  return `<div class="q-row crit-row" data-id="${esc(c.id)}"><div class="crit-grid">
-    <select class="input" data-c="field" aria-label="Where to look">${o(CRIT_FIELDS, c.field)}</select>
-    <select class="input" data-c="mode" aria-label="How to match">${o({ any:'contains any of', all:'contains all of' }, c.mode)}</select>
-    <span class="crit-fixed small muted"></span>
-    <input class="input" data-c="value" value="${esc(c.value)}" aria-label="Value">
-    <select class="input" data-c="currency" aria-label="Currency">${optionsHTML(CURRENCIES, c.currency||'VND')}</select>
-    <button type="button" class="icon-btn danger" data-action="crit-remove" aria-label="Remove criterion" title="Remove">${ICON('trash',14)}</button></div>
-    <div class="crit-grid2"><select class="input" data-c="role" aria-label="Effect">${o(CRIT_ROLES, c.role)}</select><select class="input" data-c="weight" aria-label="Weight">${o(CRIT_WEIGHTS, c.weight)}</select></div>
-    <div class="crit-err small" role="alert"></div></div>`;
-}
-function syncCritRow(r){
-  const q = k => $(`[data-c="${k}"]`, r), f = q('field').value, num = f==='salary' || f==='experience';
-  q('mode').hidden = num; q('currency').hidden = f!=='salary';
-  const fx = $('.crit-fixed', r); fx.hidden = !num; fx.textContent = f==='salary' ? 'at least, per month' : 'my years of experience';
-  const v = q('value'); v.type = num ? 'number' : 'text'; v.placeholder = f==='salary' ? 'e.g. 20000000' : f==='experience' ? 'e.g. 2' : 'Separate keywords with commas';
-  const ex = q('role').querySelector('[value="exclude"]'); ex.disabled = num; if (num && q('role').value==='exclude') q('role').value = 'score';
-  q('weight').hidden = q('role').value==='exclude';
-}
-function openCriteriaModal(){
-  const cs = S().research.criteria;
-  Modal.open({ title:'Matching criteria', size:'lg',
-    body:`<p class="small muted" style="margin-bottom:12px">Each lead is scored against these rules. Accents and upper case do not matter. When a post lacks the information, that rule is left out and shown as Unknown.</p><div id="critList" class="crit-list">${cs.map(critRow).join('')}</div><p id="critEmpty" class="small muted"${cs.length ? ' hidden' : ''}>No criteria yet, so leads are not scored.</p><button type="button" class="btn" style="margin-top:12px" data-action="crit-add">+ Add criterion</button>`,
-    footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="button" class="btn btn-primary" data-action="crit-save">Save criteria</button>`,
-    onMount: m => { $$('.crit-row', m).forEach(syncCritRow); m.addEventListener('change', e => { const r = e.target.closest('.crit-row'); if (r) syncCritRow(r); }); }
-  });
-}
-async function saveCriteriaFlow(){
-  let bad = null;
-  const list = $$('#critList .crit-row').map(r => {
-    const c = { id:r.dataset.id }; $$('[data-c]', r).forEach(i => { c[i.dataset.c] = i.value.trim(); });
-    const okV = c.field==='salary' || c.field==='experience' ? c.value!=='' && Number(c.value)>=0 : splitKeywords(c.value).length>0;
-    $('.crit-err', r).textContent = okV ? '' : 'Enter a value or remove this row.'; if (!okV && !bad) bad = r;
-    return c;
-  });
-  if (bad){ $('[data-c="value"]', bad).focus(); return; }
-  S().research.criteria = normalizeResearch({ criteria:list }).criteria;
-  await Modal.close(true); commit(list.length ? `${plural(list.length,'criterion','criteria')} saved. Leads were scored again.` : 'Criteria cleared. Leads are not scored.');
-}
-
-
-/* =========================================================
-   11c. COMPANY CAREER SITES — automatic job fetching
-   Reads the public job feeds that hiring systems offer for this
-   purpose (no key, no account, no cost). Only posts located in
-   Vietnam whose title fits a search are added.
-   ========================================================= */
-const FEEDS = [
-  ['sr','BoschGroup','Bosch'],['sr','AccorHotel','Accor hotels'],['sr','SGS','SGS'],['sr','Eurofins','Eurofins'],['sr','Grab','Grab'],['sr','AveryDennison','Avery Dennison'],
-  ['sr','HMGroup','H&M'],['sr','Expeditors','Expeditors'],['sr','Endava','Endava'],['sr','NielsenIQ','NielsenIQ'],['sr','Ubisoft2','Ubisoft'],
-  ['gh','opswat','OPSWAT'],['gh','axon','Axon'],['gh','agoda','Agoda'],['gh','binance','Binance'],['gh','appier','Appier'],['gh','inmobi','InMobi'],
-  ['lv','amanotes','Amanotes'],['as','skymavis','Sky Mavis'],['as','thoughtworks','Thoughtworks']
-].map(([type,slug,name]) => ({ type, slug, name }));
-const FEED_RUN_KEY = 'adrianJobtrack.feedRun', FEED_EVERY = 12*3600e3, FEED_MAX_NEW = 40;
-const Feed = { busy:false, note:'' };
-const feedKey = f => f.type+':'+f.slug;
-const allFeeds = () => FEEDS.concat(S().research.feeds.filter(f => !FEEDS.some(x => feedKey(x)===feedKey(f))));
-const activeFeeds = () => allFeeds().filter(f => !S().research.feedsOff.includes(feedKey(f)));
-const feedPrefix = f => 'feed_'+f.type+'_'+f.slug.replace(/[^\w-]/g,'-')+'_';
-const isFeedLead = l => l.id.startsWith('feed_');
-const VN_PLACE = / (viet nam|vietnam|vn|ha noi|hanoi|ho chi minh|hcm|hcmc|tphcm|sai gon|saigon|da nang|danang|hai phong|binh duong|dong nai|can tho|bac ninh|hung yen) /;
-const inVietnam = s => VN_PLACE.test(' '+plain(s).replace(/[^a-z0-9]+/g,' ').trim()+' ');
-const lastFeedRun = () => { try { return JSON.parse(localStorage.getItem(FEED_RUN_KEY)) || null; } catch(e){ return null; } };
-
-async function getJSON(url){
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 25000);
-  try { const r = await fetch(url, { signal:c.signal, credentials:'omit', referrerPolicy:'no-referrer' }); if (!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
-  finally { clearTimeout(t); }
-}
-/** Runs fn over items, a few at a time. Failures come back as { error }. */
-async function pooled(items, size, fn){
-  const out = new Array(items.length); let i = 0;
-  await Promise.all(Array.from({ length:Math.min(size, items.length) }, async () => { while (i<items.length){ const n = i++; try { out[n] = await fn(items[n]); } catch(e){ out[n] = { error:e }; } } }));
-  return out;
-}
-/** Post HTML to plain text. Parsed in a detached document, so nothing in it can run or load. */
-function htmlText(h){
-  const d = new DOMParser().parseFromString(String(h||''), 'text/html');
-  d.querySelectorAll('script,style').forEach(x => x.remove());
-  d.querySelectorAll('li').forEach(x => x.prepend('• '));
-  d.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
-  d.querySelectorAll('p,div,li,ul,ol,h1,h2,h3,h4,h5,h6,tr').forEach(x => x.append('\n'));
-  return d.body.textContent.replace(/[\u00a0\t ]+/g,' ').split('\n').map(x => x.trim()).filter(x => x && x!=='•').join('\n').replace(/•\n+/g,'• ');
-}
-const isoDay = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? D.toISO(d) : null; };
-
-/** One company's open posts in Vietnam: { id, title, location, posted, url, … }. Throws when the feed cannot be read in full. */
-async function readFeed(f){
-  const s = encodeURIComponent(f.slug);
-  if (f.type==='sr'){
-    const out = []; let total = 0;
-    do {
-      const r = await getJSON(`https://api.smartrecruiters.com/v1/companies/${s}/postings?country=vn&limit=100&offset=${out.length}`);
-      total = r.totalFound||0; if (!r.content || !r.content.length) break;
-      out.push(...r.content);
-    } while (out.length<total && out.length<1000);
-    if (out.length<total) throw new Error('incomplete');
-    return out.map(p => ({ id:p.id, title:p.name, location:(p.location||{}).fullLocation || (p.location||{}).city, posted:isoDay(p.releasedDate), url:`https://jobs.smartrecruiters.com/${s}/${p.id}` }));
-  }
-  if (f.type==='gh') return (await getJSON(`https://boards-api.greenhouse.io/v1/boards/${s}/jobs`)).jobs.filter(p => inVietnam((p.location||{}).name)).map(p => ({ id:p.id, title:p.title, location:p.location.name, posted:isoDay(p.first_published), deadline:isoDay(p.application_deadline), url:p.absolute_url }));
-  if (f.type==='lv') return (await getJSON(`https://api.lever.co/v0/postings/${s}?mode=json`)).filter(p => p.country==='VN' || inVietnam([].concat((p.categories||{}).allLocations || (p.categories||{}).location || '').join(' '))).map(p => ({ id:p.id, title:p.text, location:(p.categories||{}).location, posted:isoDay(p.createdAt), url:p.hostedUrl,
-    description:htmlText(p.description)+'\n'+(p.lists||[]).map(x => x.text+'\n'+htmlText(x.content)).join('\n')+'\n'+htmlText(p.additional) }));
-  return (await getJSON(`https://api.ashbyhq.com/posting-api/job-board/${s}`)).jobs.filter(p => p.isListed!==false && inVietnam([p.location].concat((p.secondaryLocations||[]).map(x => x.location), (((p.address||{}).postalAddress)||{}).addressCountry).join(' '))).map(p => ({ id:p.id, title:p.title, location:p.location, posted:isoDay(p.publishedAt), url:p.jobUrl, description:htmlText(p.descriptionHtml) }));
-}
-/** The full text of one post, as a lead. */
-async function readPost(f, p){
-  let description = p.description || '', requirements = '', url = p.url;
-  if (f.type==='sr'){
-    const r = await getJSON(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(f.slug)}/postings/${p.id}`), x = (r.jobAd||{}).sections||{}, t = k => htmlText((x[k]||{}).text);
-    description = [t('jobDescription'), t('additionalInformation')].filter(Boolean).join('\n\n'); requirements = t('qualifications'); url = r.postingUrl || url;
-  } else if (f.type==='gh'){
-    const r = await getJSON(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(f.slug)}/jobs/${p.id}`), ta = document.createElement('textarea');
-    ta.innerHTML = r.content||''; description = htmlText(ta.value);
-  }
-  if (!requirements) requirements = readLeadText(description, '').v.requirements || '';
-  const exp = (requirements+'\n'+description).split('\n').find(x => x.length<=300 && /experience|kinh nghi[eệ]m/i.test(x) && readYears(x)!=null) || '';
-  return normalizeLead({ id:feedPrefix(f)+p.id, source:'Company site', title:p.title, company:f.name, location:String(p.location||'').split(',').map(x => x.trim()).filter((x,i,a) => x && a.indexOf(x)===i).join(', '), experience:exp.replace(/^[•\-\s]+/,''), url, postedDate:p.posted, deadline:p.deadline, description, requirements, checkedAt:D.today() });
-}
-/** Every word of the keyword must be in the job title; commas separate alternatives. */
-function fitsSearch(p, s){
-  const t = words(p.title), l = words(p.location);
-  return splitKeywords(s.keyword).some(k => words(k).trim().split(' ').every(w => t.includes(' '+w+' '))) && (!s.location || splitKeywords(s.location).some(k => hasWords(l, k)));
-}
-/** Fetches, then applies everything in one step against the state as it is at that moment. */
-async function runFeeds(searches, auto){
-  if (Feed.busy) return;
-  if (navigator.onLine===false){ if (!auto) toast('You are offline.', 'warn'); return; }
-  if (!feedsMayRun()){ if (!auto) toast('Cloud sync is still loading. Try again in a moment.', 'info'); return; }
-  const feeds = activeFeeds();
-  if (!feeds.length){ if (!auto) toast('Turn on at least one company first.', 'warn'); return; }
-  Feed.busy = true; Feed.note = `Checking ${plural(feeds.length,'company','companies')}…`; renderFeedPanel();
-  try {
-    const lists = await pooled(feeds, 6, readFeed), failed = feeds.filter((f,i) => lists[i].error).map(f => f.name);
-    const known = id => S().leads.some(l => l.id===id) || S().research.hidden.includes(id);
-    let seen = 0; const fit = [];
-    feeds.forEach((f,i) => { if (lists[i].error) return; seen += lists[i].length; lists[i].forEach(p => { if (p.title && searches.some(s => fitsSearch(p, s))) fit.push({ f, p, id:feedPrefix(f)+p.id }); }); });
-    const fresh = fit.filter(x => !known(x.id)).sort((a,b) => (b.p.posted||'').localeCompare(a.p.posted||''));
-    const batch = fresh.slice(0, FEED_MAX_NEW), more = fresh.length-batch.length;
-    if (batch.length){ Feed.note = `Reading ${plural(batch.length,'new post')}…`; renderFeedPanel(); }
-    const got = await pooled(batch, 6, x => readPost(x.f, x.p));
-    if (!feedsMayRun()) throw new Error('sync changed');
-    let added = 0, dup = 0, out = 0, unread = 0, changed = false; const now = nowISO(), today = D.today();
-    got.forEach(l => {
-      if (!l || l.error){ unread++; return; }
-      if (known(l.id)) return;
-      if (scoreLead(l).state==='excluded'){ out++; return; }
-      const keys = leadKeys(l), same = S().leads.find(o => leadKeys(o).some(k => keys.includes(k)) || (o.company && companyKey(o.company)===companyKey(l.company) && words(o.title)===words(l.title) && (!isFeedLead(o) || words(o.location)===words(l.location))));
-      if (same){ dup++; if (!isFeedLead(same) && !leadKeys(same).some(k => keys.includes(k))){ const d = same.dismissed; mergeLead(same, l); same.dismissed = d; changed = true; } return; }
-      if (findJobForLead(l)){ dup++; return; }
-      S().leads.push(l); added++; changed = true;
-    });
-    feeds.forEach((f,i) => {
-      if (lists[i].error || !lists[i].length) return;      // an empty feed may be a fault, so it closes nothing
-      const open = new Set(lists[i].map(p => feedPrefix(f)+p.id));
-      S().leads.forEach(l => {
-        if (!l.id.startsWith(feedPrefix(f)) || l.closed || l.dismissed) return;
-        if (!open.has(l.id)){ l.closed = true; l.updatedAt = now; changed = true; }
-        else if (!l.checkedAt || (Date.parse(today)-Date.parse(l.checkedAt))>=6*864e5){ l.checkedAt = today; l.updatedAt = now; changed = true; }
-      });
-    });
-    S().leads.sort(byId);
-    try { localStorage.setItem(FEED_RUN_KEY, JSON.stringify({ at:Date.now(), seen, companies:feeds.length-failed.length, failed, fit:fit.length, added, dup, out, more, unread })); } catch(e){}
-    if (changed) Store.save();
-    Feed.busy = false; Feed.note = ''; renderAll();
-    if (added) toast(`${plural(added,'new job')} found on company sites.`);
-    else if (!auto) toast(failed.length===feeds.length ? 'No company site could be reached.' : fit.length ? 'No new jobs since the last check.' : `No job title fits this search among ${seen} open posts in Vietnam.`, failed.length===feeds.length ? 'warn' : 'info');
-  } catch(e){ console.warn('Job fetching stopped:', e); if (!auto) toast('Job fetching stopped. Please try again.', 'warn'); }
-  finally { Feed.busy = false; Feed.note = ''; renderFeedPanel(); }
-}
-/** Never adds posts before cloud data has arrived: that could overwrite what another device did with them. */
-function feedsMayRun(){
-  const c = window.CloudSync; if (!c || !c.opts) return true;
-  return c.user ? !!c.merged : c.state==='off' || c.state==='unavailable';
-}
-function autoFeeds(){
-  const r = S().research, last = lastFeedRun();
-  if (r.feedsAuto && r.searches.length && !Feed.busy && !document.hidden && !Modal.isOpen() && feedsMayRun() && !(last && Date.now()-last.at<FEED_EVERY)) runFeeds(r.searches, true);
-}
-function startAutoFeeds(){ setTimeout(autoFeeds, 4000); setInterval(autoFeeds, 60000); }
-
-function renderFeedPanel(){
-  const el = $('#feedStatus'); if (!el) return;
-  const r = S().research, last = lastFeedRun(), n = r.searches.length;
-  $('#feedCount').textContent = activeFeeds().length;
-  const b = $('#feedRunBtn'); b.disabled = Feed.busy || !(n || $('#srKeyword').value.trim()); b.textContent = Feed.busy ? 'Finding jobs…' : 'Find jobs now';
-  let t = Feed.note;
-  if (!t){
-    const L = last && [`Last check ${D.fmt(D.toISO(new Date(last.at)))} ${new Date(last.at).toTimeString().slice(0,5)}: ${last.seen} open posts in Vietnam at ${plural(last.companies,'company','companies')}, ${last.fit} fit your search, ${last.added} added`, last.dup ? `${last.dup} already in your list` : '', last.out ? `${last.out} left out by your criteria` : '', last.more ? `${last.more} more on the next check` : '', last.unread ? `${last.unread} could not be read` : '', last.failed.length ? `not reachable: ${last.failed.join(', ')}` : ''].filter(Boolean).join(' · ')+'.';
-    const how = !n ? 'Type a job title above, then save the search to have it checked automatically.' : r.feedsAuto ? 'Saved searches are checked when you open the app, at most every 12 hours.' : 'Automatic checking is off.';
-    t = (L ? L+' ' : '')+how;
-  }
-  el.textContent = t;
-}
-function parseFeedLink(v){
-  const r = normalizeUrl(String(v||'').trim()); if (!r.ok || !r.v) return null;
-  const u = new URL(r.v), h = u.hostname.toLowerCase(), slug = decodeURIComponent(u.pathname.split('/').filter(Boolean)[0]||'');
-  const type = /^(careers|jobs)\.smartrecruiters\.com$/.test(h) ? 'sr' : /^(boards|job-boards)\.greenhouse\.io$/.test(h) ? 'gh' : h==='jobs.lever.co' ? 'lv' : h==='jobs.ashbyhq.com' ? 'as' : '';
-  return type && /^[\w.\- ]{1,80}$/.test(slug) ? { type, slug, name:slug } : null;
-}
-function openFeedsModal(){
-  const off = S().research.feedsOff;
-  Modal.open({ title:'Company career sites', size:'lg',
-    body:`<p class="small muted" style="margin-bottom:12px">The app reads the public job feeds of these companies. It is free and needs no account.</p>
-      <label class="feed-item" style="margin-bottom:12px"><input type="checkbox" id="feedsAuto"${S().research.feedsAuto ? ' checked' : ''}> <span>Check saved searches automatically</span></label>
-      <div class="feed-list">${allFeeds().map(f => `<label class="feed-item"><input type="checkbox" data-feed="${esc(feedKey(f))}"${off.includes(feedKey(f)) ? '' : ' checked'}> <span>${esc(f.name)}</span></label>`).join('')}</div>
-      <div class="form-grid" style="margin-top:16px">${fld('feedLink','Add another company','<div style="display:flex;gap:8px"><input class="input" id="f_feedLink" name="feedLink" type="text" inputmode="url" placeholder="https://jobs.lever.co/company"><button type="button" class="btn" data-action="feed-add">Add</button></div>',{full:1, hint:'Works with career pages on smartrecruiters.com, greenhouse.io, lever.co and ashbyhq.com.'})}</div><p class="small" id="feedAddMsg" role="status"></p>`,
-    footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="button" class="btn btn-primary" data-action="feeds-save">Save</button>`
-  });
-}
-async function addFeedFlow(btn){
-  const msg = $('#feedAddMsg'), f = parseFeedLink($('#f_feedLink').value);
-  if (!f){ msg.textContent = 'This link is not from a supported hiring system.'; return; }
-  if (allFeeds().some(x => feedKey(x).toLowerCase()===feedKey(f).toLowerCase()) || $(`[data-feed="${CSS.escape(feedKey(f))}"]`)){ msg.textContent = 'This company is already in the list.'; return; }
-  btn.disabled = true; msg.textContent = 'Checking…';
-  try {
-    const n = (await readFeed(f)).length;
-    $('.feed-list').insertAdjacentHTML('beforeend', `<label class="feed-item"><input type="checkbox" data-feed="${esc(feedKey(f))}" data-new checked> <span>${esc(f.name)}</span></label>`);
-    msg.textContent = n ? `${f.name}: ${plural(n,'open post')} in Vietnam. Press Save to keep it.` : `${f.name}: no open posts in Vietnam found right now. Press Save to keep it anyway.`;
-    $('#f_feedLink').value = ''; Modal.dirty = true;
-  } catch(e){ msg.textContent = 'No job feed was found at this link.'; }
-  btn.disabled = false;
-}
-async function saveFeedsFlow(){
-  const r = S().research, boxes = $$('[data-feed]'), key = x => x.dataset.feed;
-  const add = boxes.filter(x => 'new' in x.dataset).map(x => { const i = key(x).indexOf(':'); return { type:key(x).slice(0,i), slug:key(x).slice(i+1), name:key(x).slice(i+1) }; });
-  r.feeds = r.feeds.concat(add); r.feedsOff = boxes.filter(x => !x.checked).map(key); r.feedsAuto = $('#feedsAuto').checked;
-  S().research = normalizeResearch(r);
-  await Modal.close(true); commit('Company list saved.');
-}
-/** Remembers deleted automatic leads so the next check does not bring them back. */
-function hideFeedLeads(list){ const ids = list.filter(isFeedLead).map(l => l.id); if (ids.length) S().research.hidden = S().research.hidden.concat(ids).slice(-2000); }
 /* =========================================================
    12. INTERVIEW NOTES
    ========================================================= */
@@ -3598,12 +2661,12 @@ function showImportPreview(res, fileName){
   }
   const ns = res.state;
   Modal.open({ title:'Import backup', size:'sm',
-    body:`<p>The file <b>${esc(fileName)}</b> is a valid backup.</p><dl class="kv"><dt>Jobs</dt><dd>${ns.jobs.length}</dd><dt>Interview notes</dt><dd>${ns.notes.length}</dd><dt>Research leads</dt><dd>${ns.leads.length}</dd><dt>Activity entries</dt><dd>${ns.activity.length}</dd><dt>Last saved</dt><dd>${ns.meta.savedAt ? D.fmtDT(ns.meta.savedAt) : '—'}</dd></dl><div class="callout warn"><b>Warning:</b> importing replaces ALL current data in this browser (${plural(st.jobs.length,'job')}, ${plural(st.notes.length,'interview note')}, ${plural(st.leads.length,'research lead')}). This cannot be undone. Export your current data first if you might need it.</div>${syncNote()}`,
+    body:`<p>The file <b>${esc(fileName)}</b> is a valid backup.</p><dl class="kv"><dt>Jobs</dt><dd>${ns.jobs.length}</dd><dt>Interview notes</dt><dd>${ns.notes.length}</dd><dt>Activity entries</dt><dd>${ns.activity.length}</dd><dt>Last saved</dt><dd>${ns.meta.savedAt ? D.fmtDT(ns.meta.savedAt) : '—'}</dd></dl><div class="callout warn"><b>Warning:</b> importing replaces ALL current data in this browser (${plural(st.jobs.length,'job')}, ${plural(st.notes.length,'interview note')}). This cannot be undone. Export your current data first if you might need it.</div>${syncNote()}`,
     footer:`<button type="button" class="btn" data-action="modal-close">Cancel</button><button type="button" class="btn" data-action="export">Export current data first</button><button type="button" class="btn btn-danger" id="confirmImportBtn">Replace current data</button>`,
     onMount: m => {
       $('#confirmImportBtn', m).onclick = async () => {
         Store.state = ns;
-        applyTheme(); resetFilters(); resetNoteFilters(); resetLeadFilters(); App.heatDay = null;
+        applyTheme(); resetFilters(); resetNoteFilters(); App.heatDay = null;
         await Modal.close(true);
         commit(`Imported ${plural(ns.jobs.length,'job')} and ${plural(ns.notes.length,'interview note')}.`);
       };
@@ -3612,8 +2675,8 @@ function showImportPreview(res, fileName){
 }
 async function resetSampleFlow(){
   const st = S();
-  if (st.jobs.length || st.notes.length || st.leads.length || st.research.criteria.length){
-    const ok = await confirmDialog({ title:'Replace all data with sample data?', message:`<p>This permanently replaces your current <b>${plural(st.jobs.length,'job')}</b> and <b>${plural(st.notes.length,'interview note')}</b> (including status history and activity) with sample data. It also removes ${plural(st.leads.length,'research lead')}, your matching criteria and saved searches.</p><p>Export a backup first if you might need them again.</p>${syncNote()}`, confirmText:'Replace with sample data', danger:true });
+  if (st.jobs.length || st.notes.length){
+    const ok = await confirmDialog({ title:'Replace all data with sample data?', message:`<p>This permanently replaces your current <b>${plural(st.jobs.length,'job')}</b> and <b>${plural(st.notes.length,'interview note')}</b> (including status history and activity) with sample data.</p><p>Export a backup first if you might need them again.</p>${syncNote()}`, confirmText:'Replace with sample data', danger:true });
     if (!ok) return;
   }
   const settings = st.settings;
@@ -3621,18 +2684,18 @@ async function resetSampleFlow(){
   Store.state.settings.theme = settings.theme;
   Store.state.settings.trackerView = settings.trackerView;
   Store.state.settings.notesView = settings.notesView;
-  resetFilters(); resetNoteFilters(); resetLeadFilters(); App.heatDay = null;
+  resetFilters(); resetNoteFilters(); App.heatDay = null;
   if (Modal.isOpen()) await Modal.close(true);
   commit('Sample data loaded.');
 }
 async function clearAllFlow(){
   const st = S();
-  const ok = await confirmDialog({ title:'Clear all data?', message:`<p>This permanently deletes <b>${plural(st.jobs.length,'job')}</b>, <b>${plural(st.notes.length,'interview note')}</b>, <b>${plural(st.leads.length,'research lead')}</b>, your matching criteria and saved searches, all status history and the activity log from this browser.</p><p>This cannot be undone. Export a backup first if you might need the data again.</p>${syncNote()}`, confirmText:'Delete everything', danger:true });
+  const ok = await confirmDialog({ title:'Clear all data?', message:`<p>This permanently deletes <b>${plural(st.jobs.length,'job')}</b>, <b>${plural(st.notes.length,'interview note')}</b>, all status history and the activity log from this browser.</p><p>This cannot be undone. Export a backup first if you might need the data again.</p>${syncNote()}`, confirmText:'Delete everything', danger:true });
   if (!ok) return;
   const s = st.settings;
   Store.state = emptyState();
   Object.assign(Store.state.settings, { theme:s.theme, trackerView:s.trackerView, notesView:s.notesView });
-  resetFilters(); resetNoteFilters(); resetLeadFilters(); App.heatDay = null;
+  resetFilters(); resetNoteFilters(); App.heatDay = null;
   commit('All data cleared. You are starting with an empty workspace.');
 }
 
@@ -3906,32 +2969,6 @@ const Actions = {
   'toggle-insights': () => { App.showAllInsights = !App.showAllInsights; renderDashboard(); },
   'toggle-note-insights': () => { App.showNoteInsights = !App.showNoteInsights; renderNotes(); },
   'clear-note-filters': () => { const sort = App.nf.sort; resetNoteFilters(); App.nf.sort = sort; renderNotes(); },
-  'lead-add': () => swapModal(openPasteModal),
-  'lead-open': el => swapModal(() => openLeadModal(el.dataset.id)),
-  'lead-edit': el => swapModal(() => openLeadForm(el.dataset.id)),
-  'lead-save': el => saveLeadFlow(el.dataset.id),
-  'lead-dismiss': el => patchLead(el.dataset.id, { dismissed:true }, 'Lead dismissed.', { dismissed:false }),
-  'lead-restore': el => patchLead(el.dataset.id, { dismissed:false }, 'Lead restored.'),
-  'lead-checked': async el => { const id = el.dataset.id; await Modal.close(true); patchLead(id, { checkedAt:D.today(), closed:false }, 'Marked as checked today.'); openLeadModal(id); },
-  'lead-closed': async el => { const id = el.dataset.id; await Modal.close(true); patchLead(id, { closed:true }, 'Marked as closed.'); openLeadModal(id); },
-  'lead-delete': el => deleteLeadFlow(el.dataset.id),
-  'lead-clear-dismissed': () => clearDismissedFlow(),
-  'lead-clear-filters': () => { const sort = App.lf.sort; resetLeadFilters(); App.lf.sort = sort; renderResearch(); },
-  'lead-criteria': () => swapModal(openCriteriaModal),
-  'crit-add': () => { $('#critList').insertAdjacentHTML('beforeend', critRow()); $('#critEmpty').hidden = true; const r = $('#critList').lastElementChild; syncCritRow(r); $('[data-c="value"]', r).focus(); Modal.dirty = true; },
-  'crit-remove': el => { el.closest('.crit-row').remove(); $('#critEmpty').hidden = !!$('#critList .crit-row'); Modal.dirty = true; },
-  'crit-save': () => saveCriteriaFlow(),
-  'search-save': () => {
-    const keyword = $('#srKeyword').value.trim(), location = $('#srLocation').value.trim(), list = S().research.searches; if (!keyword) return;
-    if (list.some(x => words(x.keyword)===words(keyword) && words(x.location)===words(location))){ toast('This search is already saved.', 'info'); return; }
-    list.push({ id:uid('search'), keyword, location }); Store.save(); renderResearch(); toast('Search saved.'); runFeeds([{ keyword, location }], true);
-  },
-  'search-use': el => { const x = S().research.searches.find(s => s.id===el.dataset.id); if (!x) return; $('#srKeyword').value = x.keyword; $('#srLocation').value = x.location; syncSearchLinks(); },
-  'search-remove': el => { S().research.searches = S().research.searches.filter(s => s.id!==el.dataset.id); Store.save(); renderResearch(); },
-  'feeds-run': () => { const keyword = $('#srKeyword').value.trim(), location = $('#srLocation').value.trim(); runFeeds(keyword ? [{ keyword, location }] : S().research.searches); },
-  'feeds-open': () => swapModal(openFeedsModal),
-  'feed-add': el => addFeedFlow(el),
-  'feeds-save': () => saveFeedsFlow(),
   'cv-manage': () => { closeMenu(); swapModal(openCvFolderModal); },
   'cv-connect': () => cvRun(() => CVFolder.connect(), () => `CV folder connected — ${plural(CVFolder.files.length,'PDF')} found.`),
   'cv-reconnect': () => cvRun(() => CVFolder.reconnect(), ok => ok ? `Access allowed — ${plural(CVFolder.files.length,'PDF')} in the CV folder.` : ''),
@@ -3985,11 +3022,6 @@ function bindEvents(){
   $('#deadlineFilter').addEventListener('change', e => { App.filters.deadline = e.target.value; renderTracker(); });
   $('#sortSelect').addEventListener('change', e => { App.filters.sort = e.target.value; App.filters.dir = DESC_FIRST.has(e.target.value) ? 'desc' : 'asc'; renderTracker(); });
   $('#prioFilter').addEventListener('change', e => { App.filters.priority = e.target.value; renderTracker(); });
-  // research toolbar
-  $('#leadSearch').addEventListener('input', e => { App.lf.q = e.target.value; renderResearch(); });
-  [['leadView','view'],['leadSource','source'],['leadAvail','avail'],['leadSort','sort']].forEach(([id,k]) => $('#'+id).addEventListener('change', e => { App.lf[k] = e.target.value; renderResearch(); }));
-  ['srKeyword','srLocation'].forEach(id => $('#'+id).addEventListener('input', syncSearchLinks));
-  syncSearchLinks();
   // notes toolbar
   $('#noteSearch').addEventListener('input', e => { App.nf.q = e.target.value; renderNotes(); });
   $('#noteCompany').addEventListener('change', e => { App.nf.company = e.target.value; renderNotes(); });
@@ -4069,8 +3101,8 @@ function splitState(s){
   const out = { version: s.version, settings: s.settings, jobOrder: s.jobs.map(j => j.id), noteOrder: s.notes.map(n => n.id) };
   s.jobs.forEach(j => { out['job_'+j.id] = j; });
   s.notes.forEach(n => { out['note_'+n.id] = n; });
-  s.leads.forEach(l => { out['lead_'+l.id] = l; });
-  if (['criteria','searches','feeds','feedsOff','hidden'].some(k => (s.research[k]||[]).length) || s.research.feedsAuto===false) out.research = s.research;   // absent = nothing set up yet
+  (s.leads||[]).forEach(l => { out['lead_'+l.id] = l; });   // from the removed Job Research tab: kept, not shown
+  if (s.research) out.research = s.research;
   s.activity.forEach(a => { const k = 'act_'+String(a.at).slice(0,7); (out[k] = out[k] || []).push(a); });
   if (s.meta !== undefined) out.meta = s.meta;
   return out;
@@ -4084,7 +3116,7 @@ function joinState(p){
   };
   const activity = [];
   Object.keys(p).filter(k => k.startsWith('act_')).sort().forEach(k => { if (Array.isArray(p[k])) activity.push(...p[k]); });
-  const out = { version: p.version != null ? p.version : SCHEMA_VERSION, jobs: pick('job_', p.jobOrder), notes: pick('note_', p.noteOrder), leads: pick('lead_', null), research: normalizeResearch(p.research), activity, settings: p.settings || defaultSettings() };
+  const out = { version: p.version != null ? p.version : SCHEMA_VERSION, jobs: pick('job_', p.jobOrder), notes: pick('note_', p.noteOrder), leads: pick('lead_', null), research: p.research || null, activity, settings: p.settings || defaultSettings() };
   if (p.meta !== undefined) out.meta = p.meta;
   return out;
 }
@@ -4106,7 +3138,7 @@ function initCloudSync(){
       render: () => { renderAll(); updateCvUI(); },
       isBusy: () => Modal.isOpen() || !$('#confirmRoot').hidden,
       localOnly: ['settings.theme', 'settings.trackerView', 'settings.notesView', 'meta'],
-      describe: s => `${plural((s.jobs||[]).length,'job')}, ${plural((s.notes||[]).length,'interview note')}, ${plural((s.leads||[]).length,'research lead')}`,
+      describe: s => `${plural((s.jobs||[]).length,'job')}, ${plural((s.notes||[]).length,'interview note')}`,
       split: splitState,
       join: joinState,
       mount: '#syncSlot'
@@ -4135,7 +3167,6 @@ function init(){
 // debug/test hook (read-only helpers)
 window.AdrianJobtrack = { get state(){ return S(); }, runAutoStatus: () => { const r = runAutoStatus(); if (r.moved.length){ Store.save(); renderAll(); notifyMoved(r.moved); } return r.moved.length; } };
 init();
-startAutoFeeds();
 })();
 </script>
 </body>
