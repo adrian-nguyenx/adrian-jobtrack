@@ -2779,7 +2779,7 @@ function leadCard(l, idx){
     <div class="rs-src">${esc(l.source)} · found ${D.fmt(leadFound(l))}${l.similarTo && findLead(l.similarTo) ? ' · possible duplicate' : ''}</div>
     <div class="rs-actions" data-action="noop">${v==='applied' ? `${badge(job.status)}${D.valid(job.applicationDate) ? `<span class="rs-src">applied ${D.fmt(job.applicationDate)}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>`
       : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>`
-      : applyLink(l,'btn-sm')+addButton(l,'btn-sm')}</div>
+      : applyLink(l,'btn-sm')+addButton(l,'btn-sm')+`<span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div>
   </article>`;
 }
 function researchCount(){ const idx = trackerIndex(); return S().leads.filter(l => leadView(l, idx)==='new').length; }
