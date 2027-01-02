@@ -211,8 +211,7 @@ button.kpi:hover{box-shadow:var(--shadow-hover)}
 .kpi .val{font-size:30px;font-weight:750;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .hint{font-size:12px;color:var(--muted)}
 .kpi.alert .val{color:var(--warn)}
-.status-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.status-grid:where(:has(.st-saved)){grid-template-columns:repeat(8,minmax(0,1fr))}
+.status-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .st-saved{--c:var(--s-saved);--cb:var(--s-saved-bg)}
 .status-card{padding:12px 14px;cursor:pointer;text-align:left;border-top:3px solid var(--c);background:var(--surface);border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);transition:box-shadow .15s}
 .status-card:hover{box-shadow:var(--shadow-hover)}
@@ -470,6 +469,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:980px}
 .rs-src{font-size:12px;color:var(--muted)}
 .rs-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:4px;cursor:default}
 .rs-actions .btn{text-decoration:none}
+.rs-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.rs-trio .btn,.rs-wide{justify-content:center}
+.rs-wide{width:100%}
 .rs-group{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--surface-3);border-radius:999px;padding:3px 9px;white-space:nowrap;flex-shrink:0}
 .rs-text{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .rs-types{display:flex;flex-direction:column;gap:8px}
@@ -1230,14 +1232,10 @@ body.inbox-on main,body.inbox-on .tabs,body.inbox-on .menu-wrap,body.inbox-on .a
 const APP_NAME = 'Adrian Jobtrack';
 const STORAGE_KEY = 'adrianJobtrack.v1';
 const SCHEMA_VERSION = 1;
-const STATUSES = ['Applied','Interview','Offer','Hired','Rejected','Declined','No Response'];
-/* 'Saved' came with the removed Job Research tab. Jobs that still have it are kept, and it is offered only while such a job exists. */
-const isStatus = s => s==='Saved' || STATUSES.includes(s);
-function syncSavedStatus(){
-  const need = S().jobs.some(j => j.status==='Saved'), has = STATUSES[0]==='Saved';
-  if (need && !has) STATUSES.unshift('Saved');
-  else if (!need && has){ STATUSES.shift(); App.filters.statuses.delete('Saved'); }
-}
+const STATUSES = ['Saved','Applied','Interview','Offer','Hired','Rejected','Declined','No Response'];
+/* Wishlist is stored as 'Saved': devices that still run an older version of the app know that value and would drop jobs with an unknown one. */
+const statusName = s => s==='Saved' ? 'Wishlist' : s;
+const isStatus = s => STATUSES.includes(s);
 const TERMINAL = new Set(['Hired','Rejected','Declined']);
 const PRIORITIES = ['High','Medium','Low'];
 const DEFAULT_PRIORITY = 'Medium';
@@ -1245,7 +1243,7 @@ const PRIORITY_RANK = { High:3, Medium:2, Low:1 };
 const prioTag = p => `<span class="tag prio-${String(p||DEFAULT_PRIORITY).toLowerCase()}" title="${esc(p||DEFAULT_PRIORITY)} priority">${esc(p||DEFAULT_PRIORITY)}</span>`;
 const STATUS_KEY = {'Saved':'saved','Applied':'applied','Interview':'interview','Offer':'offer','Hired':'hired','Rejected':'rejected','Declined':'declined','No Response':'noresponse'};
 const STATUS_DESC = {
-  'Saved':'Potential job, not applied yet',
+  'Saved':'Jobs you want to apply for',
   'Applied':'Application submitted',
   'Interview':'In the interview process',
   'Offer':'Offer received',
@@ -1642,7 +1640,7 @@ function setStatus(job, next, source, reason){
   job.updatedAt = at;
   if (from==='Saved' && next==='Applied'){ if (!D.valid(job.applicationDate)) job.applicationDate = D.today(); job.appliedClockStart = null; }   // first application
   else if (next==='Applied' && source==='user') job.appliedClockStart = D.today(); // restart the 14-day clock
-  logActivity(source==='auto' ? 'auto' : 'status', job, (source==='auto' ? 'Auto: ' : 'Status: ')+from+' → '+next, at);
+  logActivity(source==='auto' ? 'auto' : 'status', job, (source==='auto' ? 'Auto: ' : 'Status: ')+statusName(from)+' → '+statusName(next), at);
   return true;
 }
 function createJob(data){
@@ -1653,7 +1651,7 @@ function createJob(data){
   }, data, { createdAt:at, updatedAt:at, appliedClockStart:null });
   job.history = [{ from:null, to:job.status, at, source:'create', reason:'Job created' }];
   S().jobs.push(job);
-  logActivity('create', job, 'Created ('+job.status+')', at);
+  logActivity('create', job, 'Created ('+statusName(job.status)+')', at);
   rememberCategory(job.category);
   return job;
 }
@@ -2096,9 +2094,9 @@ function salaryText(j, compact){
   else s = 'Up to '+f(b);
   return s+' '+j.currency+(j.salaryPeriod==='Annual' ? '/yr' : '/mo');
 }
-const statusOptions = sel => STATUSES.map(s => `<option value="${esc(s)}"${s===sel?' selected':''}>${esc(s)}</option>`).join('');
+const statusOptions = sel => STATUSES.map(s => `<option value="${esc(s)}"${s===sel?' selected':''}>${esc(statusName(s))}</option>`).join('');
 const optionsHTML = (arr, sel) => arr.map(x => `<option value="${esc(x)}"${x===sel?' selected':''}>${esc(x)}</option>`).join('');
-const badge = s => `<span class="badge st-${sk(s)}"><span class="dot-c"></span>${esc(s)}</span>`;
+const badge = s => `<span class="badge st-${sk(s)}"><span class="dot-c"></span>${esc(statusName(s))}</span>`;
 const emptySm = msg => `<div class="empty sm">${msg}</div>`;
 
 /* =========================================================
@@ -2227,7 +2225,6 @@ function notifyMoved(moved){
   toast(`${plural(n,'job')} moved from Applied to No Response (${AUTO_NO_RESPONSE_DAYS} days without a response).`, 'info', { duration:7000, action:{ label:'View', fn:() => { resetFilters(); App.filters.statuses.add('No Response'); switchTab('tracker'); } } });
 }
 function renderAll(){
-  syncSavedStatus();
   $('#tabCountJobs').textContent = S().jobs.length;
   $('#tabCountNotes').textContent = S().notes.length;
   $('#tabCountRs').textContent = researchCount();
@@ -2259,7 +2256,7 @@ function buildInsights(){
         rule:'Status is Offer' });
     } else if (!term && dl && dl.bucket!=='ontrack'){
       const map = { overdue:['high',`Deadline passed — ${co}`,'Deadline is before today (open job)'], urgent:['high',`Deadline ${dl.label.toLowerCase()} — ${co}`,`Deadline within 0–${URGENT_DAYS} days`], upcoming:['med',`Deadline coming up — ${co}`,`Deadline within ${URGENT_DAYS+1}–${UPCOMING_DAYS} days`] }[dl.bucket];
-      out.push({ sev:map[0], jobId:j.id, title:map[1], detail:`${j.title} · ${j.status} · due ${D.fmt(j.deadline)}${dl.days<0 ? ' ('+plural(-dl.days,'day')+' ago)' : ''}`, rule:map[2] });
+      out.push({ sev:map[0], jobId:j.id, title:map[1], detail:`${j.title} · ${statusName(j.status)} · due ${D.fmt(j.deadline)}${dl.days<0 ? ' ('+plural(-dl.days,'day')+' ago)' : ''}`, rule:map[2] });
     }
     if (j.status==='No Response'){
       const n = daysInNoResponse(j);
@@ -2297,7 +2294,7 @@ function priorityHTML(jobs, t){
   }).join('');
   const mix = PRIORITIES.map(p => {
     const all = by[p].all, n = all.length, nApp = all.filter(j => j.status!=='Saved').length;
-    const seg = STATUSES.map(s => { const c = all.filter(j => j.status===s).length; return c ? `<i class="st-${sk(s)}" style="width:${c/n*100}%;background:var(--c)" title="${esc(s)}: ${c}"></i>` : ''; }).join('');
+    const seg = STATUSES.map(s => { const c = all.filter(j => j.status===s).length; return c ? `<i class="st-${sk(s)}" style="width:${c/n*100}%;background:var(--c)" title="${esc(statusName(s))}: ${c}"></i>` : ''; }).join('');
     const reached = all.filter(j => j.status!=='Saved' && everReached(j,'Interview')).length;
     return `<div class="prio-mix-row"><span>${prioTag(p)}</span><span class="bar-track" aria-hidden="true"><span class="prio-seg">${seg}</span></span><span class="muted" title="Jobs whose status history reached Interview">${nApp ? `${reached}/${nApp} interviewed` : n ? 'Not applied yet' : 'No jobs'}</span></div>`;
   }).join('');
@@ -2324,7 +2321,7 @@ function renderDashboard(){
   const attention = withDl.filter(x => x.dl.bucket!=='ontrack');
   const nOver = attention.filter(x => x.dl.bucket==='overdue').length;
   const nUrg = attention.filter(x => x.dl.bucket==='urgent').length;
-  const head = `<div class="page-head"><div><h1>Dashboard</h1><p>${D.weekday(t)}, ${D.fmt(t)} · ${plural(total,'application')} tracked${nSaved ? ` · ${nSaved} saved, not applied yet` : ''}</p></div><div class="head-actions"><button type="button" class="btn btn-primary" data-action="add-job">+ Add Job</button></div></div>`;
+  const head = `<div class="page-head"><div><h1>Dashboard</h1><p>${D.weekday(t)}, ${D.fmt(t)} · ${plural(total,'application')} tracked${nSaved ? ` · ${nSaved} in Wishlist` : ''}</p></div><div class="head-actions"><button type="button" class="btn btn-primary" data-action="add-job">+ Add Job</button></div></div>`;
   if (!jobs.length){
     el.innerHTML = head + `<div class="card empty"><div class="e-title">No applications yet</div><p>Add your first job to start tracking your pipeline, deadlines and conversion rates.</p><div class="e-actions"><button type="button" class="btn btn-primary" data-action="add-job">+ Add Job</button><button type="button" class="btn" data-action="reset-sample">Load sample data</button></div></div>`
       + `<div class="dash-grid" style="margin-top:12px"><section class="panel span-12"><div class="panel-head"><h2>Activity Heatmap</h2><span class="sub">Last 7 weeks</span></div>${heatmapHTML()}</section></div>`;
@@ -2338,10 +2335,10 @@ function renderDashboard(){
         ${kpiCard('Offers Received', counts.Offer, counts.Offer ? 'Awaiting your decision' : 'No open offers', 'var(--s-offer)', 'goto-status', 'Offer')}
         ${kpiCard('Upcoming Deadlines', attention.length, `${nOver} overdue · ${nUrg} due in ≤ ${URGENT_DAYS} days`, 'var(--warn)', 'goto-deadlines', null, attention.length>0)}
       </div>`
-    + `<div class="status-grid">${STATUSES.map(s => `<button type="button" class="status-card st-${sk(s)}" data-action="goto-status" data-status="${esc(s)}" title="${esc(STATUS_DESC[s])} — click to view"><span class="s-name"><span class="dot-c"></span>${esc(s)}</span><span class="s-val">${counts[s]}</span><span class="s-pct">${s==='Saved' ? 'Not applied yet' : pct(counts[s],total)+' of total'}</span></button>`).join('')}</div>`
+    + `<div class="status-grid">${STATUSES.map(s => `<button type="button" class="status-card st-${sk(s)}" data-action="goto-status" data-status="${esc(s)}" title="${esc(STATUS_DESC[s])} — click to view"><span class="s-name"><span class="dot-c"></span>${esc(statusName(s))}</span><span class="s-val">${counts[s]}</span><span class="s-pct">${s==='Saved' ? 'Not applied yet' : pct(counts[s],total)+' of total'}</span></button>`).join('')}</div>`
     + `<div class="dash-grid">
         <section class="panel span-12"><div class="panel-head"><h2>Priority Overview</h2><span class="sub">How your applications are spread across High, Medium and Low priority</span></div>${priorityHTML(jobs, t)}</section>
-        <section class="panel span-7"><div class="panel-head"><h2>Application Pipeline Distribution</h2><span class="sub">Current status of ${nSaved ? plural(total,'application')+' and '+plural(nSaved,'saved job') : 'all '+plural(total,'job')} · click a bar to filter</span></div>${pipelineHTML(counts, total)}</section>
+        <section class="panel span-7"><div class="panel-head"><h2>Application Pipeline Distribution</h2><span class="sub">Current status of ${nSaved ? plural(total,'application')+' and '+nSaved+' in Wishlist' : 'all '+plural(total,'job')} · click a bar to filter</span></div>${pipelineHTML(counts, total)}</section>
         <section class="panel span-5"><div class="panel-head"><h2>Application Outcome Analysis</h2></div>${outcomeHTML(apps, counts)}</section>
         <section class="panel span-4"><div class="panel-head"><h2>Recent Activity</h2><span class="sub">4 most recently active jobs</span></div>${recentHTML(jobs)}</section>
         <section class="panel span-4"><div class="panel-head"><h2>Salary Overview</h2><span class="sub">Expected salary</span></div>${salaryHTML(apps)}</section>
@@ -2352,7 +2349,7 @@ function renderDashboard(){
 }
 function pipelineHTML(counts, total){
   const max = Math.max(1, ...STATUSES.map(s => counts[s]));
-  return `<div class="bars">${STATUSES.map(s => `<button type="button" class="bar-row st-${sk(s)}" data-action="goto-status" data-status="${esc(s)}" aria-label="${esc(s)}: ${counts[s]} jobs${s==='Saved' ? '' : ', '+pct(counts[s],total)}"><span class="bar-label"><span class="dot-c"></span>${esc(s)}</span><span class="bar-track"><span class="bar-fill" style="width:${counts[s] ? Math.max(2, counts[s]/max*100) : 0}%"></span></span><span class="bar-val"><b>${counts[s]}</b>${s==='Saved' ? '' : ' · '+pct(counts[s],total)}</span></button>`).join('')}</div>`;
+  return `<div class="bars">${STATUSES.map(s => `<button type="button" class="bar-row st-${sk(s)}" data-action="goto-status" data-status="${esc(s)}" aria-label="${esc(statusName(s))}: ${counts[s]} jobs${s==='Saved' ? '' : ', '+pct(counts[s],total)}"><span class="bar-label"><span class="dot-c"></span>${esc(statusName(s))}</span><span class="bar-track"><span class="bar-fill" style="width:${counts[s] ? Math.max(2, counts[s]/max*100) : 0}%"></span></span><span class="bar-val"><b>${counts[s]}</b>${s==='Saved' ? '' : ' · '+pct(counts[s],total)}</span></button>`).join('')}</div>`;
 }
 function outcomeHTML(jobs, counts){
   const total = jobs.length;
@@ -2476,7 +2473,7 @@ function filteredJobs(){
       else if (dl.bucket !== f.deadline) return false;
     }
     if (q){
-      const hay = [j.company, j.title, j.category, j.contactPerson, j.contactInfo, j.notes, j.status, j.priority+' priority'].join(' ').toLowerCase();
+      const hay = [j.company, j.title, j.category, j.contactPerson, j.contactInfo, j.notes, statusName(j.status), j.priority+' priority'].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
@@ -2515,7 +2512,7 @@ function syncTrackerToolbar(){
   dirBtn.innerHTML = ICON(f.dir==='asc' ? 'up' : 'down', 16);
   dirBtn.title = f.dir==='asc' ? 'Ascending — click for descending' : 'Descending — click for ascending';
   const counts = countByStatus(st.jobs);
-  $('#statusChips').innerHTML = `<span class="chip-label">Status:</span>` + STATUSES.map(s => `<button type="button" class="chip st-${sk(s)}${f.statuses.has(s)?' on':''}" data-action="toggle-status-filter" data-status="${esc(s)}" aria-pressed="${f.statuses.has(s)}"><span class="dot-c"></span>${esc(s)} <span class="n">${counts[s]}</span></button>`).join('');
+  $('#statusChips').innerHTML = `<span class="chip-label">Status:</span>` + STATUSES.map(s => `<button type="button" class="chip st-${sk(s)}${f.statuses.has(s)?' on':''}" data-action="toggle-status-filter" data-status="${esc(s)}" aria-pressed="${f.statuses.has(s)}"><span class="dot-c"></span>${esc(statusName(s))} <span class="n">${counts[s]}</span></button>`).join('');
   $$('[data-action="tracker-view"]').forEach(b => b.classList.toggle('on', b.dataset.view===st.settings.trackerView));
   $('#clearFiltersBtn').disabled = !filtersActive();
 }
@@ -2538,7 +2535,7 @@ function kanbanHTML(list){
   const cols = f.statuses.size ? STATUSES.filter(s => f.statuses.has(s)) : STATUSES;
   return `<div class="board">${cols.map(s => {
     const items = list.filter(j => j.status===s), inStatus = all.filter(j => j.status===s).length;
-    return `<div class="col st-${sk(s)}" data-status="${esc(s)}"><div class="col-head"><span class="dot-c"></span><span title="${esc(STATUS_DESC[s])}">${esc(s)}</span><span class="col-count" title="${items.length} shown of ${inStatus}">${items.length}${items.length!==inStatus ? `<span class="muted">/${inStatus}</span>` : ''}</span></div><div class="col-body">${items.map(cardHTML).join('') || `<div class="col-empty">${inStatus ? 'No matching jobs' : 'Drop a job here or add one'}</div>`}</div><button type="button" class="col-add" data-action="add-job" data-status="${esc(s)}">+ Add Job</button></div>`;
+    return `<div class="col st-${sk(s)}" data-status="${esc(s)}"><div class="col-head"><span class="dot-c"></span><span title="${esc(STATUS_DESC[s])}">${esc(statusName(s))}</span><span class="col-count" title="${items.length} shown of ${inStatus}">${items.length}${items.length!==inStatus ? `<span class="muted">/${inStatus}</span>` : ''}</span></div><div class="col-body">${items.map(cardHTML).join('') || `<div class="col-empty">${inStatus ? 'No matching jobs' : 'Drop a job here or add one'}</div>`}</div><button type="button" class="col-add" data-action="add-job" data-status="${esc(s)}">+ Add Job</button></div>`;
   }).join('')}</div>`;
 }
 function cardHTML(j){
@@ -2555,7 +2552,7 @@ function cardHTML(j){
   }
   const nNotes = notesForJob(j.id).length;
   if (nNotes) foot += `<span>${ICON('note',11)} ${plural(nNotes,'note')}</span>`;
-  return `<article class="job-card st-${sk(j.status)}${alert}" draggable="true" data-id="${id}" data-action="open-job" tabindex="0" aria-label="${esc(j.company+' — '+j.title+', '+j.status)}">
+  return `<article class="job-card st-${sk(j.status)}${alert}" draggable="true" data-id="${id}" data-action="open-job" tabindex="0" aria-label="${esc(j.company+' — '+j.title+', '+statusName(j.status))}">
     <div class="jc-company">${esc(j.company)}</div>
     <div class="jc-title">${esc(j.title)}</div>
     ${j.category ? `<div class="jc-cat">${esc(j.category)}</div>` : ''}
@@ -2598,12 +2595,12 @@ async function requestStatusChange(id, next){
   const j = findJob(id);
   if (!j || j.status===next || !STATUSES.includes(next)){ renderAll(); return; }
   if (TERMINAL.has(j.status)){
-    const ok = await confirmDialog({ title:'Reopen a closed application?', message:`<p><b>${esc(j.company)}</b> — ${esc(j.title)} is marked <b>${esc(j.status)}</b>, which is a final status.</p><p>Move it to <b>${esc(next)}</b>?</p>`, confirmText:'Move to '+next });
+    const ok = await confirmDialog({ title:'Reopen a closed application?', message:`<p><b>${esc(j.company)}</b> — ${esc(j.title)} is marked <b>${esc(j.status)}</b>, which is a final status.</p><p>Move it to <b>${esc(statusName(next))}</b>?</p>`, confirmText:'Move to '+statusName(next) });
     if (!ok){ renderAll(); return; }
   }
   const from = j.status, noDate = !D.valid(j.applicationDate);
   setStatus(j, next, 'user');
-  commit(`${j.company}: ${from} → ${next}`);
+  commit(`${j.company}: ${statusName(from)} → ${statusName(next)}`);
   if (next==='Applied'){
     if (!D.valid(j.applicationDate)) toast('This job has no application date, so the 14-day No Response rule will skip it until you add one.', 'warn', {duration:6000});
     else if (from==='Saved'){ if (noDate) toast(`Application date set to today (${D.fmt(D.today())}). Edit the job if you applied on another day.`, 'info', {duration:6000}); }
@@ -2725,7 +2722,7 @@ async function submitJobForm(form, id){
   const job = id ? findJob(id) : null;
   if (id && !job){ toast('This job was deleted in the meantime.', 'error'); await Modal.close(true); return; }
   if (job && TERMINAL.has(job.status) && data.status!==job.status){
-    const ok = await confirmDialog({ title:'Reopen a closed application?', message:`<p><b>${esc(job.company)}</b> is marked <b>${esc(job.status)}</b>, a final status.</p><p>Change it to <b>${esc(data.status)}</b>?</p>`, confirmText:'Change status' });
+    const ok = await confirmDialog({ title:'Reopen a closed application?', message:`<p><b>${esc(job.company)}</b> is marked <b>${esc(job.status)}</b>, a final status.</p><p>Change it to <b>${esc(statusName(data.status))}</b>?</p>`, confirmText:'Change status' });
     if (!ok) return;
   }
   let msg, saved;
@@ -2737,7 +2734,7 @@ async function submitJobForm(form, id){
     if (backToApplied) setTimeout(() => toast(`The 14-day No Response clock restarted today (${D.fmt(D.today())}).`, 'info'), 50);
   } else {
     saved = createJob(data);
-    msg = `Added ${saved.company} (${saved.status})`;
+    msg = `Added ${saved.company} (${statusName(saved.status)})`;
   }
   await Modal.close(true);
   commit(msg);
@@ -2747,7 +2744,7 @@ function jobDetailsHTML(job){
   const notes = notesForJob(job.id).sort((a,b) => (b.interviewDate||'').localeCompare(a.interviewDate||''));
   const canAdd = job.status==='Interview' || job.status==='Offer';
   const srcTag = h => h.source==='auto' ? ' <span class="tag tag-neutral">Automatic</span>' : h.source==='create' ? ' <span class="tag tag-neutral">Created</span>' : h.source==='import' ? ' <span class="tag tag-neutral">Imported</span>' : ' <span class="tag tag-neutral">Manual</span>';
-  const hist = job.history.slice().reverse().map(h => `<div class="hist-item st-${sk(h.to)}"><span class="dot-c" style="margin-top:6px"></span><div><div>${h.from ? esc(h.from)+' → ' : ''}<b>${esc(h.to)}</b>${srcTag(h)}</div><div class="when">${D.fmtDT(h.at)}</div>${h.reason && !['Job created','Changed manually'].includes(h.reason) ? `<div class="why">${esc(h.reason)}</div>` : ''}</div></div>`).join('');
+  const hist = job.history.slice().reverse().map(h => `<div class="hist-item st-${sk(h.to)}"><span class="dot-c" style="margin-top:6px"></span><div><div>${h.from ? esc(statusName(h.from))+' → ' : ''}<b>${esc(statusName(h.to))}</b>${srcTag(h)}</div><div class="when">${D.fmtDT(h.at)}</div>${h.reason && !['Job created','Changed manually'].includes(h.reason) ? `<div class="why">${esc(h.reason)}</div>` : ''}</div></div>`).join('');
   let auto = '';
   if (job.status==='Applied'){
     const c = appliedClock(job);
@@ -2775,7 +2772,7 @@ function jobDetailsHTML(job){
    ========================================================= */
 const RS = { q:'', view:'new', source:'', date:'', from:'', to:'', limit:60 };
 const RS_DATES = [['','All time'],['today','Today'],['yesterday','Yesterday'],['7','Last 7 days'],['30','Last 30 days'],['custom','Custom range…']];
-const RS_VIEWS = { new:'New', applied:'Applied', dismissed:'Dismissed', expired:'Expired' };
+const RS_VIEWS = { new:'New', saved:'Wishlist', applied:'Applied', dismissed:'Dismissed', expired:'Expired' };
 /** The day a post was added to Jobtrack (not the day it was posted). */
 const leadAdded = l => D.toISO(new Date(l.createdAt));
 /** The chosen Added Date range as [from, to]; '' means open. The last 7 days include today. */
@@ -2792,19 +2789,22 @@ const newestFirst = (a,b) => b.createdAt.localeCompare(a.createdAt) || (b.posted
 const RS_NP = '<span class="np">Not provided</span>';
 const leadSalary = l => l.salaryText || salaryText(l, true);
 /** Where a post belongs. idx comes from trackerIndex(). */
-const leadView = (l, idx) => trackedJob(l, idx) ? 'applied' : l.dismissed ? 'dismissed' : leadStale(l) ? 'expired' : 'new';
+const leadView = (l, idx) => { const j = trackedJob(l, idx); return j ? (j.status==='Saved' ? 'saved' : 'applied') : l.dismissed ? 'dismissed' : leadStale(l) ? 'expired' : 'new'; };
 const leadRow = (k, v) => `<dt>${k}</dt><dd>${v ? esc(v) : RS_NP}</dd>`;
 function applyLink(l, cls){ return l.url ? `<a class="btn ${cls}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="Open the original job post">Apply</a>` : `<button type="button" class="btn ${cls}" disabled title="This post has no application link">Apply</button>`; }
-const addButton = (l, cls) => `<button type="button" class="btn ${cls} btn-primary" data-action="rs-add" data-id="${esc(l.id)}">Add to Job Tracker</button>`;
+const addButton = (l, cls) => `<button type="button" class="btn ${cls} btn-primary" data-action="rs-add" data-id="${esc(l.id)}" title="Add to Job Tracker as Applied">Add to Job Tracker</button>`;
+const saveButton = (l, cls) => `<button type="button" class="btn ${cls}" data-action="rs-save" data-id="${esc(l.id)}" title="Save to the Wishlist in Job Tracker">Save Job</button>`;
+/** For a post whose job is in the Wishlist. */
+const appliedButton = (l, cls) => `<button type="button" class="btn ${cls} btn-primary" data-action="rs-add" data-id="${esc(l.id)}" title="Move the job from Wishlist to Applied">Mark as Applied</button>`;
 function leadCard(l, idx){
   const job = trackedJob(l, idx), id = esc(l.id), v = leadView(l, idx);
   return `<article class="card note-card" data-action="rs-open" data-id="${id}" tabindex="0">
     <div class="nc-head"><div style="min-width:0"><div class="nc-company">${esc(l.title || 'Untitled post')}</div><div class="nc-title">${l.company ? esc(l.company) : RS_NP}</div></div>${l.group ? `<span class="rs-group">${esc(l.group)}</span>` : ''}</div>
     <dl class="rs-kv">${leadRow('Location',l.location)}${leadRow('Salary',leadSalary(l))}${leadRow('Experience',l.experience.length>90 ? l.experience.slice(0,88)+'…' : l.experience)}${leadRow('Deadline',l.deadline && D.fmt(l.deadline))}</dl>
     <div class="rs-src">${esc(l.source)} · added ${D.fmt(leadAdded(l))}${l.similarTo && findLead(l.similarTo) ? ' · possible duplicate' : ''}</div>
-    <div class="rs-actions" data-action="noop">${v==='applied' ? `${badge(job.status)}${D.valid(job.applicationDate) ? `<span class="rs-src">applied ${D.fmt(job.applicationDate)}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>`
+    <div class="rs-actions" data-action="noop">${v==='saved' ? applyLink(l,'btn-sm')+appliedButton(l,'btn-sm')+`<span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : v==='applied' ? `${badge(job.status)}${D.valid(job.applicationDate) ? `<span class="rs-src">applied ${D.fmt(job.applicationDate)}</span>` : ''}<span style="flex:1"></span><button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>`
       : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>`
-      : applyLink(l,'btn-sm')+addButton(l,'btn-sm')+`<span style="flex:1"></span><button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div>
+      : `<div class="rs-trio">${applyLink(l,'btn-sm')}${saveButton(l,'btn-sm')}<button type="button" class="btn btn-sm" data-action="rs-dismiss" data-id="${id}">Dismiss</button></div>`+addButton(l,'btn-sm rs-wide')}</div>
   </article>`;
 }
 function leadTable(list, idx){
@@ -2812,12 +2812,12 @@ function leadTable(list, idx){
   return `<div class="table-wrap"><table class="tbl rs-tbl"><thead><tr><th>Job Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Job Source</th><th>Posted Date</th><th aria-sort="descending">Added Date<span class="arrow">▼</span></th><th>Application<br>Deadline</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(l => {
     const job = trackedJob(l, idx), id = esc(l.id), v = leadView(l, idx);
     return `<tr data-action="rs-open" data-id="${id}"><td><div class="t-company">${esc(l.title || 'Untitled post')}</div>${l.group ? `<div class="t-sub">${esc(l.group)}</div>` : ''}</td><td>${cell(l.company)}</td><td>${cell(l.location)}</td><td>${cell(leadSalary(l))}</td><td>${esc(l.source)}</td>${day(l.postedDate)}${day(leadAdded(l))}${day(l.deadline)}<td>${job ? badge(job.status) : `<span class="rs-group">${RS_VIEWS[v]}</span>`}</td>
-      <td data-action="noop"><div class="rs-row">${job ? `<button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>` : applyLink(l,'btn-sm')+addButton(l,'btn-sm')+`<button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div></td></tr>`;
+      <td data-action="noop"><div class="rs-row">${job ? (v==='saved' ? applyLink(l,'btn-sm')+appliedButton(l,'btn-sm') : '')+`<button type="button" class="btn btn-sm" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : v==='dismissed' ? `<button type="button" class="btn btn-sm" data-action="rs-restore" data-id="${id}">Restore</button>` : applyLink(l,'btn-sm')+saveButton(l,'btn-sm')+addButton(l,'btn-sm')+`<button type="button" class="btn btn-sm btn-ghost" data-action="rs-dismiss" data-id="${id}">Dismiss</button>`}</div></td></tr>`;
   }).join('')}</tbody></table></div>`;
 }
 function researchCount(){ const idx = trackerIndex(); return S().leads.filter(l => leadView(l, idx)==='new').length; }
 function renderResearch(){
-  const idx = trackerIndex(), all = S().leads.map(l => ({ l, v:leadView(l, idx) })), total = { new:0, applied:0, dismissed:0, expired:0 }; all.forEach(x => total[x.v]++);
+  const idx = trackerIndex(), all = S().leads.map(l => ({ l, v:leadView(l, idx) })), total = { new:0, saved:0, applied:0, dismissed:0, expired:0 }; all.forEach(x => total[x.v]++);
   const r = S().research, feed = lastFeedRun(), last = Math.max(r.lastRun ? Date.parse(r.lastRun.at) : 0, feed ? feed.at : 0), has = r.profile.types.length>0, table = S().settings.researchView==='table';
   $('#rsStatus').textContent = (last ? `Last research ${D.fmt(D.toISO(new Date(last)))} ${new Date(last).toTimeString().slice(0,5)}` : 'No research yet')+` · ${total.new} new`;
   $$('[data-action="rs-view"]').forEach(b => { const on = b.dataset.view===(table ? 'table' : 'list'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
@@ -2829,7 +2829,7 @@ function renderResearch(){
   const q = plain(RS.q).trim(), [from, to] = addedRange(), hit = all.filter(({ l }) => (!RS.source || l.source===RS.source) && (!from || leadAdded(l)>=from) && (!to || leadAdded(l)<=to) && (!q || plain([l.title,l.company,l.location,l.group].join(' ')).includes(q)));
   $('#rsView').innerHTML = Object.keys(RS_VIEWS).filter(k => k!=='expired' || total.expired).map(k => `<option value="${k}">${RS_VIEWS[k]} (${hit.filter(x => x.v===k).length})</option>`).join(''); $('#rsView').value = RS.view;
   const list = hit.filter(x => x.v===RS.view).map(x => x.l).sort(newestFirst), show = list.slice(0, RS.limit), filtered = !!(q || RS.source || from || to);
-  const empty = filtered ? ['No matching posts','Try another search, source or date.'] : RS.view==='applied' ? ['No applications yet','Press Add to Job Tracker on a post.'] : RS.view==='dismissed' ? ['Nothing dismissed',''] : has ? ['No new posts','New posts appear here after the next research.'] : ['Set your search criteria','Claude and the company site check use them to find jobs for you.'];
+  const empty = filtered ? ['No matching posts','Try another search, source or date.'] : RS.view==='saved' ? ['Your Wishlist is empty','Press Save Job on a post.'] : RS.view==='applied' ? ['No applications yet','Press Add to Job Tracker on a post.'] : RS.view==='dismissed' ? ['Nothing dismissed',''] : has ? ['No new posts','New posts appear here after the next research.'] : ['Set your search criteria','Claude and the company site check use them to find jobs for you.'];
   $('#rsBody').innerHTML = list.length ? (table ? leadTable(show, idx) : `<div class="notes-grid">${show.map(l => leadCard(l, idx)).join('')}</div>`)+(list.length>RS.limit ? '<div style="text-align:center;margin-top:16px"><button type="button" class="btn" data-action="rs-more">Show more</button></div>' : '')
     : `<div class="card empty"><div class="e-title">${empty[0]}</div>${empty[1] ? `<p>${empty[1]}</p>` : ''}${filtered ? '<button type="button" class="btn" data-action="rs-clear">Clear filters</button>' : !has && RS.view==='new' ? '<button type="button" class="btn btn-primary" data-action="rs-criteria">Search criteria</button>' : ''}</div>`;
 }
@@ -2838,24 +2838,24 @@ function openLead(id){
   const job = trackedJob(l), d = v => v ? D.fmt(v) : '', near = l.similarTo && findLead(l.similarTo), link = u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.length>90 ? u.slice(0,88)+'…' : u)}</a>`;
   Modal.open({ title:esc(l.title || 'Untitled post'), size:'lg', body:`<dl class="kv" style="margin-top:0">${leadRow('Company',l.company)}${leadRow('Location',l.location)}${leadRow('Salary range',leadSalary(l))}${leadRow('Experience',l.experience)}${leadRow('Posted date',d(l.postedDate))}${leadRow('Deadline',d(l.deadline))}${leadRow('Source',l.source)}${leadRow('Research date',d(leadFound(l)))}${leadRow('Added date',d(leadAdded(l)))}<dt>Application link</dt><dd class="rs-link">${l.url ? link(l.url) : RS_NP}</dd>${l.altLinks.length ? `<dt>Also posted at</dt><dd class="rs-link">${l.altLinks.map(a => esc(a.source)+': '+link(a.url)).join('<br>')}</dd>` : ''}${l.reason ? leadRow('Why it was picked',l.reason) : ''}${near ? leadRow('Possible duplicate',near.title+' · '+(near.company||'')) : ''}</dl>
     <h3 style="margin:18px 0 6px">Job description</h3><div class="rs-text">${l.description ? esc(l.description) : RS_NP}</div><h3 style="margin:18px 0 6px">Job requirements</h3><div class="rs-text">${l.requirements ? esc(l.requirements) : RS_NP}</div>`,
-    footer:`${job || l.dismissed ? '' : `<button type="button" class="btn btn-ghost" data-action="rs-dismiss" data-id="${esc(l.id)}">Dismiss</button><span style="flex:1"></span>`}<button type="button" class="btn" data-action="modal-close">Close</button>${job ? `<button type="button" class="btn btn-primary" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : applyLink(l,'')+addButton(l,'')}` });
+    footer:`${job || l.dismissed ? '' : `<button type="button" class="btn btn-ghost" data-action="rs-dismiss" data-id="${esc(l.id)}">Dismiss</button><span style="flex:1"></span>`}<button type="button" class="btn" data-action="modal-close">Close</button>${job ? `<button type="button" class="btn btn-primary" data-action="open-job" data-id="${esc(job.id)}">Open in tracker</button>` : applyLink(l,'')+saveButton(l,'')+addButton(l,'')}` });
 }
-/** Moves a post straight into Job Tracker as Applied, dated today. */
-async function addToTracker(id){
+/** Moves a post straight into Job Tracker: as Applied, dated today, or into the Wishlist ('Saved') without a date. */
+async function addToTracker(id, status = 'Applied'){
   const l = findLead(id); if (!l) return;
   if (Modal.isOpen()) await Modal.close(true);
   const before = JSON.parse(JSON.stringify(l)), old = trackedJob(l), oldCopy = old && JSON.parse(JSON.stringify(old)), acts = new Set(S().activity.map(a => a.id)), d = leadJobData(l);
-  let job = old;
+  const wished = !!old && old.status==='Saved' && status==='Applied'; let job = old;
   if (old){                                            // already tracked: link it, fill blanks only, add nothing
     const next = {}; JOB_FIELDS.forEach(k => { next[k] = old[k]; });
     ['deadline','cvUrl','jobDescription'].forEach(k => { if (!old[k] && d[k]) next[k] = d[k]; });
     if (old.salaryMin==null && old.salaryMax==null) ['salaryMin','salaryMax','currency','salaryPeriod'].forEach(k => { next[k] = d[k]; });
     updateJob(old, next);
-    if (old.status==='Saved') setStatus(old, 'Applied', 'user');
-  } else job = createJob(Object.assign(d, { status:'Applied', applicationDate:D.today() }));
+    if (wished) setStatus(old, 'Applied', 'user');
+  } else job = createJob(Object.assign(d, { status, applicationDate: status==='Applied' ? D.today() : '' }));
   l.jobId = job.id; l.applyOpenedAt = null; l.dismissed = false; l.updatedAt = nowISO();
   commit();
-  toast(old ? `${job.company}: linked to the job already in Job Tracker.` : `${job.company} was added to Job Tracker as Applied.`, 'success', { action:{ label:'Undo', fn:() => {
+  toast(wished ? `${job.company} moved from Wishlist to Applied.` : old ? `${job.company}: linked to the job already in Job Tracker.` : `${job.company} was ${status==='Saved' ? 'saved to your Wishlist' : 'added to Job Tracker as Applied'}.`, 'success', { action:{ label:'Undo', fn:() => {
     const cur = findLead(id); if (cur) Object.assign(cur, before, { updatedAt:nowISO() });
     if (old){ const j = findJob(old.id); if (j) Object.assign(j, oldCopy, { updatedAt:nowISO() }); } else S().jobs = S().jobs.filter(j => j.id!==job.id);
     S().activity = S().activity.filter(a => acts.has(a.id) || a.jobId!==job.id);
@@ -3223,7 +3223,7 @@ function openNoteModal(id, jobId){
   const lj = jobId ? findJob(jobId) : null;
   const v = note || { jobId: lj ? lj.id : null, company: lj ? lj.company : '', title: lj ? lj.title : '', interviewDate:D.today(), round:'', interviewer:'', format:'Online', questions:[], knowledgeGaps:'', lessons:'', improvementPlan:'', additionalNotes:'' };
   const jobs = S().jobs.slice().sort((a,b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
-  let jobOpts = `<option value="">— Not linked to a job —</option>`+jobs.map(j => `<option value="${esc(j.id)}"${j.id===v.jobId ? ' selected' : ''}>${esc(j.company)} — ${esc(j.title)} (${esc(j.status)})</option>`).join('');
+  let jobOpts = `<option value="">— Not linked to a job —</option>`+jobs.map(j => `<option value="${esc(j.id)}"${j.id===v.jobId ? ' selected' : ''}>${esc(j.company)} — ${esc(j.title)} (${esc(statusName(j.status))})</option>`).join('');
   if (v.jobId && !findJob(v.jobId)) jobOpts += `<option value="${esc(v.jobId)}" selected>(Deleted job) ${esc(v.company)} — ${esc(v.title)}</option>`;
   const val = k => esc(v[k]==null ? '' : v[k]);
   const qs = v.questions.length ? v.questions : [newQ()];
@@ -3619,6 +3619,7 @@ function closeMenu(){ $('#dataMenu').hidden = true; $('#dataMenuBtn').setAttribu
 const Actions = {
   'rs-open': el => openLead(el.dataset.id),
   'rs-add': el => { addToTracker(el.dataset.id); },
+  'rs-save': el => { addToTracker(el.dataset.id, 'Saved'); },
   'rs-dismiss': async el => { const id = el.dataset.id; await Modal.close(true); patchLead(id, { dismissed:true }, 'Dismissed.', { dismissed:false }); },
   'rs-restore': el => patchLead(el.dataset.id, { dismissed:false }, 'Restored.'),
   'rs-view': el => { S().settings.researchView = el.dataset.view; Store.save(); renderResearch(); },
